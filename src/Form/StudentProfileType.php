@@ -12,15 +12,29 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 class StudentProfileType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('studentNumber', TextType::class, ['required' => false, 'label' => 'Student number'])
-            ->add('program', TextType::class, ['required' => false, 'label' => 'Program'])
-            ->add('promotion', TextType::class, ['required' => false, 'label' => 'Promotion'])
+            ->add('studentNumber', TextType::class, [
+                'required' => true,
+                'label' => 'Student number',
+                'constraints' => [new NotBlank(message: 'Enter your student number.'), new Length(max: 30)],
+            ])
+            ->add('program', TextType::class, [
+                'required' => true,
+                'label' => 'Program',
+                'constraints' => [new NotBlank(message: 'Enter your study program.'), new Length(max: 150)],
+            ])
+            ->add('promotion', TextType::class, [
+                'required' => true,
+                'label' => 'Promotion',
+                'constraints' => [new NotBlank(message: 'Enter your promotion year.'), new Length(max: 50)],
+            ])
             ->add('phone', TelType::class, ['required' => false])
             ->add('address', TextType::class, ['required' => false])
             ->add('city', TextType::class, ['required' => false])
