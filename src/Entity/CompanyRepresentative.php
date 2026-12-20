@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Entity;
+namespace App\Entity;
 
-use Doctrine\\ORM\\Mapping as ORM;
+use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\\Entity]
-#[ORM\\Table(name: 'company_representative')]
+#[ORM\Entity]
+#[ORM\Table(name: 'company_representative')]
 class CompanyRepresentative extends User
 {
     public function getRoles(): array
