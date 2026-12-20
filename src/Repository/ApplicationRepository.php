@@ -17,6 +17,22 @@ class ApplicationRepository extends ServiceEntityRepository
         parent::__construct($registry, Application::class);
     }
 
+    /** @return array<string, int> */
+    public function countByStatus(): array
+    {
+        $rows = $this->createQueryBuilder('application')
+            ->select('application.status AS status, COUNT(application.id) AS total')
+            ->groupBy('application.status')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = array_fill_keys(Application::STATUSES, 0);
+        foreach ($rows as $row) {
+            $counts[$row['status']] = (int) $row['total'];
+        }
+        return $counts;
+    }
+
     /** Has this student already applied to this offer (whatever the status)? */
     public function hasApplied(StudentProfile $student, InternshipOffer $offer): bool
     {
