@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Company;
+use App\Entity\CompanyRepresentative;
 use App\Form\CompanyType;
 use App\Service\CurrentCompany;
 use Doctrine\ORM\EntityManagerInterface;
@@ -11,10 +12,12 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * A company representative has exactly one company. They create it once, then edit it freely.
  */
+#[IsGranted('ROLE_COMPANY')]
 #[Route('/companies')]
 class CompanyController extends AbstractController
 {
@@ -45,6 +48,11 @@ class CompanyController extends AbstractController
     #[Route('/new', name: 'company_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
     {
+        $representative = $this->getUser();
+        if (!$representative instanceof CompanyRepresentative) {
+            throw $this->createAccessDeniedException();
+        }
+
         if ($current->get() !== null) {
             $this->addFlash('info', 'You already have a company. You can edit its details here.');
 
@@ -57,6 +65,7 @@ class CompanyController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->storeLogo($form->get('logoFile')->getData(), $company);
+            $representative->setCompany($company);
             $em->persist($company);
             $em->flush();
 
