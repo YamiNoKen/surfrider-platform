@@ -86,7 +86,7 @@ The platform is built around 10 entities with varied relationship types and an i
 
 ## Workflow
 
-1. **Getting access:** The student registers with a TEK-UP institutional email. Registration is the only entry point. After login, the student sees a dashboard with offers, applications, and notifications.
+1. **Getting access:** The student registers with a TEK-UP institutional email (`@tek-up.tn`). Registration is the only entry point. After login, the student sees a dashboard with offers, applications, and notifications.
 2. **Completing the profile:** Before applying, the student enters their program, promotion, and student number, then uploads a CV (PDF) and optionally a profile photo. An incomplete profile blocks applications, so companies always receive usable information.
 3. **Browsing offers:** The student searches the catalog of published offers from verified partner companies. They can filter by skill, city, or duration. Each offer shows the company, required skills, and dates.
 4. **Applying:** The student submits an application with a motivation letter (PDF). The system checks the file type and size, then saves the application as `submitted`. A second application to the same offer is rejected. The company receives a notification.
