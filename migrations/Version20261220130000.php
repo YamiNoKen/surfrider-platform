@@ -33,7 +33,7 @@ final class Version20261220130000 extends AbstractMigration
             user_type VARCHAR(255) NOT NULL,
             UNIQUE INDEX UNIQ_88BDF3E9E7927C74 (email),
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         // Preserve existing student profiles by creating a disabled account for each one.
         // The password hash is for a high-entropy secret that is not stored anywhere.
@@ -71,19 +71,19 @@ final class Version20261220130000 extends AbstractMigration
         $this->addSql("CREATE TABLE administrator (
             id INT NOT NULL,
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql("CREATE TABLE academic_supervisor (
             id INT NOT NULL,
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql("CREATE TABLE company_representative (
             company_id INT DEFAULT NULL,
             id INT NOT NULL,
             INDEX IDX_BCF16AD979B1AD6 (company_id),
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql("CREATE TABLE activity_log (
             id INT AUTO_INCREMENT NOT NULL,
@@ -96,7 +96,7 @@ final class Version20261220130000 extends AbstractMigration
             INDEX IDX_ACTIVITY_LOG_CREATED_AT (created_at),
             INDEX IDX_FD06F64710DAF24A (actor_id),
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql("CREATE TABLE internship_agreement (
             id INT AUTO_INCREMENT NOT NULL,
@@ -108,7 +108,7 @@ final class Version20261220130000 extends AbstractMigration
             UNIQUE INDEX UNIQ_9CC831663E030ACD (application_id),
             INDEX IDX_9CC8316619E9AC5F (supervisor_id),
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql("CREATE TABLE evaluation (
             id INT AUTO_INCREMENT NOT NULL,
@@ -123,7 +123,7 @@ final class Version20261220130000 extends AbstractMigration
             INDEX IDX_1323A57579F93F0E (internship_agreement_id),
             INDEX IDX_1323A575F675F31B (author_id),
             PRIMARY KEY(id)
-        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB");
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
         $this->addSql('ALTER TABLE administrator ADD CONSTRAINT FK_58DF0651BF396750 FOREIGN KEY (id) REFERENCES app_user (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE academic_supervisor ADD CONSTRAINT FK_AB71224CBF396750 FOREIGN KEY (id) REFERENCES app_user (id) ON DELETE CASCADE');
