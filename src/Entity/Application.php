@@ -15,22 +15,25 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['studentProfile', 'internshipOffer'], message: 'You have already applied to this offer.', errorPath: 'internshipOffer')]
 class Application
 {
-    public const STATUS_PENDING = 'pending';
-    /** Compatibility alias used by the agreements module. */
-    public const STATUS_SUBMITTED = self::STATUS_PENDING;
+    public const STATUS_SUBMITTED = 'submitted';
+    /** Kept as an alias so older code using STATUS_PENDING remains compatible. */
+    public const STATUS_PENDING = self::STATUS_SUBMITTED;
+    public const STATUS_SHORTLISTED = 'shortlisted';
     public const STATUS_ACCEPTED = 'accepted';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_WITHDRAWN = 'withdrawn';
 
     public const STATUSES = [
-        self::STATUS_PENDING,
+        self::STATUS_SUBMITTED,
+        self::STATUS_SHORTLISTED,
         self::STATUS_ACCEPTED,
         self::STATUS_REJECTED,
         self::STATUS_WITHDRAWN,
     ];
 
     public const TRANSITIONS = [
-        self::STATUS_PENDING => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
+        self::STATUS_SUBMITTED => [self::STATUS_SHORTLISTED, self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
+        self::STATUS_SHORTLISTED => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
         self::STATUS_ACCEPTED => [self::STATUS_WITHDRAWN],
         self::STATUS_REJECTED => [],
         self::STATUS_WITHDRAWN => [],
@@ -53,7 +56,7 @@ class Application
 
     #[ORM\Column(length: 20)]
     #[Assert\Choice(choices: self::STATUSES)]
-    private string $status = self::STATUS_PENDING;
+    private string $status = self::STATUS_SUBMITTED;
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\Length(max: 2000)]
@@ -82,7 +85,10 @@ class Application
     }
 
     #[ORM\PreUpdate]
-    public function onUpdate(): void { $this->updatedAt = new \DateTimeImmutable(); }
+    public function onUpdate(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
 
     public function getId(): ?int { return $this->id; }
     public function getStudentProfile(): ?StudentProfile { return $this->studentProfile; }
@@ -96,6 +102,7 @@ class Application
         if (!in_array($status, self::STATUSES, true)) {
             throw new \InvalidArgumentException('Invalid application status.');
         }
+
         $this->status = $status;
         return $this;
     }
@@ -111,12 +118,14 @@ class Application
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
 
     public function getInternshipAgreement(): ?InternshipAgreement { return $this->internshipAgreement; }
+
     public function setInternshipAgreement(?InternshipAgreement $agreement): static
     {
         $this->internshipAgreement = $agreement;
         if ($agreement !== null && $agreement->getApplication() !== $this) {
             $agreement->setApplication($this);
         }
+
         return $this;
     }
 
@@ -125,18 +134,27 @@ class Application
         return in_array($newStatus, self::TRANSITIONS[$this->status] ?? [], true);
     }
 
-    public function canBeWithdrawn(): bool { return $this->canTransitionTo(self::STATUS_WITHDRAWN); }
-    public function canReapply(): bool { return $this->status === self::STATUS_REJECTED; }
+    public function canBeWithdrawn(): bool
+    {
+        return $this->canTransitionTo(self::STATUS_WITHDRAWN);
+    }
+
+    public function canReapply(): bool
+    {
+        return $this->status === self::STATUS_REJECTED;
+    }
 
     public function reapply(?string $message, ?string $cvPath, ?string $coverLetterPath): static
     {
         if (!$this->canReapply()) {
             throw new \DomainException('Only a rejected application can be sent again.');
         }
-        $this->status = self::STATUS_PENDING;
+
+        $this->status = self::STATUS_SUBMITTED;
         $this->message = $message;
         $this->cvPath = $cvPath;
         $this->coverLetterPath = $coverLetterPath;
+
         return $this;
     }
 }
