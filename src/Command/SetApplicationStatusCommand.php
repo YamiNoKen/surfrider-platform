@@ -11,7 +11,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-#[AsCommand(name: 'app:application:set-status', description: 'Change the status of an application (accepted, rejected, withdrawn)')]
+#[AsCommand(
+    name: 'app:application:set-status',
+    description: 'Change an application status (shortlisted, accepted, rejected or withdrawn)'
+)]
 class SetApplicationStatusCommand extends Command
 {
     public function __construct(
@@ -40,12 +43,12 @@ class SetApplicationStatusCommand extends Command
 
         try {
             $this->workflow->transition($application, (string) $input->getArgument('status'));
-        } catch (\DomainException $e) {
-            $io->error($e->getMessage());
+        } catch (\DomainException $exception) {
+            $io->error($exception->getMessage());
             return Command::FAILURE;
         }
 
-        $io->success('Status updated and student notified.');
+        $io->success('Application status updated and student notified.');
         return Command::SUCCESS;
     }
 }
