@@ -64,6 +64,10 @@ class UserManagementService
         string $lastName,
         string $plainPassword
     ): void {
+        if ($admin->getId() === null) {
+            throw new \\DomainException('An authenticated, persisted administrator is required to manage accounts.');
+        }
+
         $email = strtolower(trim($email));
         $firstName = trim($firstName);
         $lastName = trim($lastName);
