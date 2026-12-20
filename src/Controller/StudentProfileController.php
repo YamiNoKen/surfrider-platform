@@ -9,6 +9,7 @@ use App\Service\CurrentStudentProvider;
 use App\Service\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,6 +42,12 @@ class StudentProfileController extends AbstractController
 
         $form = $this->createForm(StudentProfileType::class, $profile);
         $form->handleRequest($request);
+
+        if ($form->isSubmitted()
+            && $form->get('cvFile')->getData() === null
+            && $profile->getCvPath() === null) {
+            $form->get('cvFile')->addError(new FormError('Upload your default CV (PDF) to complete your profile.'));
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             $photo = $form->get('photoFile')->getData();
@@ -83,6 +90,7 @@ class StudentProfileController extends AbstractController
         $response = new BinaryFileResponse($this->storage->privatePath($profile->getCvPath()));
         $response->headers->set('Content-Type', 'application/pdf');
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, 'cv.pdf');
+
         return $response;
     }
 }
