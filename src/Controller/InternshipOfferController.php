@@ -118,7 +118,6 @@ class InternshipOfferController extends AbstractController
             'form' => $form,
             'title' => 'New internship offer',
             'company' => $company,
-            'skills' => $skills->findAllOrderedByName(),
         ]);
     }
 
@@ -161,7 +160,6 @@ class InternshipOfferController extends AbstractController
             'title' => 'Edit internship offer',
             'offer' => $offer,
             'company' => $offer->getCompany(),
-            'skills' => $skills->findAllOrderedByName(),
         ]);
     }
 
