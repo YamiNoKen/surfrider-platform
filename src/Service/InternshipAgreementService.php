@@ -51,7 +51,7 @@ class InternshipAgreementService
         }
 
         $owner = $agreement->getApplication()?->getStudentProfile()?->getUser();
-        if ($owner === null || $owner->getId() !== $student->getId()) {
+        if ($owner === null || $owner->getId() === null || $student->getId() === null || $owner->getId() !== $student->getId()) {
             throw new \DomainException('Only the student who owns this application can upload its signed agreement.');
         }
 
