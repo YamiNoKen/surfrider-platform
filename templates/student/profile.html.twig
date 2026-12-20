@@ -79,7 +79,15 @@
                             {# Use the form label when there is one, otherwise the field name, so every row is labelled. #}
                             <dt class="col-sm-4 meta py-2">{{ field.vars.label ?: field.vars.name|replace({'_': ' '})|capitalize }}</dt>
                             <dd class="col-sm-8 fw-semibold py-2 border-bottom">
-                                {{ field.vars.value is empty ? '-' : field.vars.value }}
+                                {% if field.vars.name == 'skills' %}
+                                    {% for skill in profile.skills %}
+                                        <span class="badge text-bg-light me-1">{{ skill.name }}</span>
+                                    {% else %}
+                                        -
+                                    {% endfor %}
+                                {% else %}
+                                    {{ field.vars.value is empty ? '-' : field.vars.value }}
+                                {% endif %}
                             </dd>
                         {% endif %}
                     {% endfor %}
@@ -102,6 +110,7 @@
                 <li class="mb-2">Use your account name and institutional email.</li>
                 <li class="mb-2">Keep your study information up to date.</li>
                 <li>Upload a current CV in PDF format.</li>
+                <li>Add your skills and professional profile links when available.</li>
             </ul>
         </div>
     </div>
