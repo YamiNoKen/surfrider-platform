@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Entity;
+namespace App\Entity;
 
-use Doctrine\\ORM\\Mapping as ORM;
+use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\\Entity]
-#[ORM\\Table(name: 'academic_supervisor')]
+#[ORM\Entity]
+#[ORM\Table(name: 'academic_supervisor')]
 class AcademicSupervisor extends User
 {
     public function getRoles(): array
