@@ -38,10 +38,10 @@ The model is centered on \`User\` and its role-specific subclasses. Student info
 | Entity | Main attributes |
 |---|---|
 | User | id, email, hashed password, roles, firstName, lastName |
-| StudentProfile | id, studentNumber, program, promotion, cvPath, photoPath, linkedin, github |
+| StudentProfile | id, studentNumber, program, promotion, cvPath, photoPath, linkedin, github, skills |
 | Company | id, name, sector, city, website, logoPath, verified |
 | InternshipOffer | id, title, description, startDate, endDate, durationWeeks, city, status |
-| Skill | id, name |
+| Skill | id, name (shared administrator-managed catalog) |
 | Application | id, status, message, cvPath, coverLetterPath, submittedAt |
 | InternshipAgreement | id, status, filePath, signedAt |
 | Evaluation | id, type, score, comments, reportPath, submittedAt |
