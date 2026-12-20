@@ -38,9 +38,10 @@ final class Version20261220130000 extends AbstractMigration
         // Preserve existing student profiles by creating a disabled account for each one.
         // The password hash is for a high-entropy secret that is not stored anywhere.
         // An administrator must set a real password before these legacy accounts can sign in.
+        $disabledPasswordHash = '$2y$12$gsUz1AIoz3a87P3wJG4DT.Q3iyKBRlK1EQMb6U5Gn.Og/PbzhN4zi';
         $this->addSql("INSERT INTO app_user (email, first_name, last_name, roles, password, user_type)
             SELECT LOWER(email), first_name, last_name, JSON_ARRAY('ROLE_STUDENT'),
-            '$2y$12$gsUz1AIoz3a87P3wJG4DT.Q3iyKBRlK1EQMb6U5Gn.Og/PbzhN4zi', 'user'
+            '{$disabledPasswordHash}', 'user'
             FROM student_profile");
 
         $this->addSql("ALTER TABLE student_profile
