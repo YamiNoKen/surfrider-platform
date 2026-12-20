@@ -3,7 +3,13 @@
 {% block title %}My applications{% endblock %}
 
 {% block body %}
-    {% set badges = {pending: 'warning', accepted: 'success', rejected: 'danger', withdrawn: 'secondary'} %}
+    {% set badges = {
+        submitted: 'warning',
+        shortlisted: 'info',
+        accepted: 'success',
+        rejected: 'danger',
+        withdrawn: 'secondary'
+    } %}
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -41,7 +47,7 @@
                             <td><span class="badge text-bg-{{ badges[a.status] }}">{{ a.status|capitalize }}</span></td>
                             <td>
                                 {% if a.cvPath %}<a href="{{ path('application_download', {id: a.id, type: 'cv'}) }}" target="_blank">CV</a>{% endif %}
-                                {% if a.coverLetterPath %} · <a href="{{ path('application_download', {id: a.id, type: 'letter'}) }}" target="_blank">Letter</a>{% endif %}
+                                {% if a.coverLetterPath %} · <a href="{{ path('application_download', {id: a.id, type: 'letter'}) }}" target="_blank">Motivation letter</a>{% endif %}
                             </td>
                             <td class="text-end">
                                 {% if a.canBeWithdrawn %}
