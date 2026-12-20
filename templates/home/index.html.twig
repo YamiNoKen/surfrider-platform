@@ -9,7 +9,10 @@
     <main>
         <h1>Welcome to StageHub, {{ app.user.fullName }}</h1>
         <p>Your account is signed in.</p>
-        {% if is_granted('ROLE_STUDENT') %}<p><a href="{{ path('app_student_evaluations') }}">My internship evaluations</a></p>{% endif %}
+        {% if is_granted('ROLE_STUDENT') %}
+            <p><a href="{{ path('app_student_agreements') }}">My internship agreements</a></p>
+            <p><a href="{{ path('app_student_evaluations') }}">My internship evaluations</a></p>
+        {% endif %}
         {% if is_granted('ROLE_ADMIN') %}<p><a href="{{ path('app_admin_dashboard') }}">Administration</a></p>{% endif %}
         {% for message in app.flashes('success') %}<p role="status">{{ message }}</p>{% endfor %}
         {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
