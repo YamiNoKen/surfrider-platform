@@ -38,5 +38,11 @@ class Notification
     public function setMessage(string $message): static { $this->message = $message; return $this; }
     public function isRead(): bool { return $this->isRead; }
     public function setIsRead(bool $isRead): static { $this->isRead = $isRead; return $this; }
+    public function markAsRead(): static
+    {
+        $this->isRead = true;
+        return $this;
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
 }
