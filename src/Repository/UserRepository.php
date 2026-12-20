@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Repository;
+namespace App\Repository;
 
-use App\\Entity\\User;
-use Doctrine\\Bundle\\DoctrineBundle\\Repository\\ServiceEntityRepository;
-use Doctrine\\Persistence\\ManagerRegistry;
+use App\Entity\User;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
 
 /** @extends ServiceEntityRepository<User> */
 class UserRepository extends ServiceEntityRepository
