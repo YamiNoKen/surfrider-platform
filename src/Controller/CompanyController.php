@@ -17,17 +17,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * A company representative has exactly one company. They create it once, then edit it freely.
  */
-#[IsGranted('ROLE_COMPANY')]
+
 #[Route('/companies')]
 class CompanyController extends AbstractController
 {
     /** There is no public company list for representatives, so this goes to their own company. */
+    #[IsGranted('ROLE_COMPANY')]
     #[Route('', name: 'company_index', methods: ['GET'])]
     public function index(): Response
     {
         return $this->redirectToRoute('company_mine');
     }
 
+    #[IsGranted('ROLE_COMPANY')]
     #[Route('/mine', name: 'company_mine', methods: ['GET'])]
     public function mine(CurrentCompany $current): Response
     {
@@ -45,6 +47,7 @@ class CompanyController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_COMPANY')]
     #[Route('/new', name: 'company_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
     {
