@@ -49,7 +49,16 @@ class InternshipAgreement
     public function getStatus(): string { return $this->status; }
     public function setStatus(string $status): static
     {
-        if (!in_array($status, self::STATUSES, true)) { throw new \InvalidArgumentException('Invalid agreement status.'); }
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new \InvalidArgumentException('Invalid agreement status.');
+        }
+        if ($status === self::STATUS_SIGNED) {
+            throw new \LogicException('Use sign() to mark an agreement as signed.');
+        }
+        if ($this->status !== self::STATUS_DRAFT || $status !== self::STATUS_PENDING) {
+            throw new \LogicException('An agreement can only move from draft to pending through this method.');
+        }
+
         $this->status = $status;
         return $this;
     }
