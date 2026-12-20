@@ -57,6 +57,33 @@ class AgreementController extends AbstractController
         return $this->redirectToRoute('app_home');
     }
 
+
+    #[Route('/student/agreements', name: 'app_student_agreements', methods: ['GET'])]
+    #[IsGranted('ROLE_STUDENT')]
+    public function mine(): Response
+    {
+        $student = $this->getUser();
+        if (!$student instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $agreements = [];
+        $profile = $student->getStudentProfile();
+        if ($profile !== null) {
+            foreach ($profile->getApplications() as $application) {
+                if ($application->getInternshipAgreement() !== null) {
+                    $agreements[] = $application->getInternshipAgreement();
+                }
+            }
+        }
+
+        usort($agreements, static fn (InternshipAgreement $a, InternshipAgreement $b): int =>
+            ($b->getId() ?? 0) <=> ($a->getId() ?? 0)
+        );
+
+        return $this->render('agreement/mine.html.twig', ['agreements' => $agreements]);
+    }
+
     #[Route('/student/agreements/{id}/sign', name: 'app_student_agreement_sign', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_STUDENT')]
     public function sign(
