@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Application;
+use App\Entity\InternshipOffer;
+use App\Entity\StudentProfile;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
+use Doctrine\Persistence\ManagerRegistry;
+
+/** @extends ServiceEntityRepository<Application> */
+class ApplicationRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Application::class);
+    }
+
+    /** Has this student already applied to this offer (whatever the status)? */
+    public function hasApplied(StudentProfile $student, InternshipOffer $offer): bool
+    {
+        return (int) $this->createQueryBuilder('a')
+            ->select('COUNT(a.id)')
+            ->andWhere('a.studentProfile = :student')
+            ->andWhere('a.internshipOffer = :offer')
+            ->setParameter('student', $student)
+            ->setParameter('offer', $offer)
+            ->getQuery()
+            ->getSingleScalarResult() > 0;
+    }
+
+    /** Paginated list of a student's applications, optionally filtered by status. */
+    public function paginateForStudent(StudentProfile $student, ?string $status, int $page, int $perPage = 5): Paginator
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->addSelect('o', 'c')
+            ->join('a.internshipOffer', 'o')
+            ->join('o.company', 'c')
+            ->andWhere('a.studentProfile = :student')
+            ->setParameter('student', $student)
+            ->orderBy('a.createdAt', 'DESC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        if ($status !== null) {
+            $qb->andWhere('a.status = :status')->setParameter('status', $status);
+        }
+
+        return new Paginator($qb, true);
+    }
+}
