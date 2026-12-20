@@ -8,6 +8,7 @@
 <body>
     <main>
         <h1>Administration dashboard</h1>
+        <p><a href="{{ path('app_admin_users') }}">Manage users and staff accounts</a> · <a href="{{ path('app_admin_activity') }}">Activity log</a></p>
         <dl>
             <dt>Users</dt><dd>{{ statistics.users }}</dd>
             <dt>Student profiles</dt><dd>{{ statistics.students }}</dd>
