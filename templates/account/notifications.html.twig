@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block body %}
+<a class="meta text-decoration-none" href="{{ path('company_mine') }}"><i class="bi bi-arrow-left"></i> My company</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-3 mb-4">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">New applications, offer updates and your verification status for {{ company.name }}.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ path('account_company_help') }}">
+        <i class="bi bi-question-circle"></i> Need help?
+    </a>
+</div>
+
+<div class="card-soft p-4 p-lg-5">
+    {% if items is empty %}
+        <div class="empty-state">
+            <i class="bi bi-bell d-block mb-2"></i>
+            You're all caught up. New applications and offer updates will appear here.
+        </div>
+    {% else %}
+        <ul class="list-unstyled mb-0">
+            {% for item in items %}
+                <li class="d-flex align-items-start gap-3 py-3 border-bottom">
+                    <div class="stat-icon bg-{{ item.tone }}-subtle text-{{ item.tone }}-emphasis flex-shrink-0">
+                        <i class="bi {{ item.icon }}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">{{ item.title }}</div>
+                        <div class="meta">{{ item.text }}</div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        {% if item.status %}
+                            <span class="badge status-badge bg-secondary-subtle text-secondary-emphasis mb-1">{{ item.status }}</span>
+                        {% endif %}
+                        {% if item.date %}
+                            <div class="meta small">{{ item.date|date('d M Y, H:i') }}</div>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

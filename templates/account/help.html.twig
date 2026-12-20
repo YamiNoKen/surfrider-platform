@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Help{% endblock %}
+
+{% block body %}
+<a class="meta text-decoration-none" href="{{ path('company_mine') }}"><i class="bi bi-arrow-left"></i> My company</a>
+
+<div class="mt-3 mb-4">
+    <h1 class="page-title">Help for company representatives</h1>
+    <p class="page-subtitle">Answers to the most common questions. If yours isn't here, contact the TEK-UP internship office.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="accordion" id="help-faq">
+            <div class="accordion-item card-soft mb-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1">
+                        Why can't I publish my offers yet?
+                    </button>
+                </h2>
+                <div id="faq-1" class="accordion-collapse collapse show" data-bs-parent="#help-faq">
+                    <div class="accordion-body meta">
+                        Offers can only be published once an administrator has verified your company. Your company page shows its verification status. Until then, you can still create draft offers.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-soft mb-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-2">
+                        Can I change my company details later?
+                    </button>
+                </h2>
+                <div id="faq-2" class="accordion-collapse collapse" data-bs-parent="#help-faq">
+                    <div class="accordion-body meta">
+                        Yes. Open My company and choose Edit. You can change the name, sector, city, website and logo at any time.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-soft mb-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-3">
+                        Can I have more than one company?
+                    </button>
+                </h2>
+                <div id="faq-3" class="accordion-collapse collapse" data-bs-parent="#help-faq">
+                    <div class="accordion-body meta">
+                        No. Each company representative manages one company. Contact the internship office if your company needs a change of representative.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-soft mb-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-4">
+                        What happens when I delete an offer?
+                    </button>
+                </h2>
+                <div id="faq-4" class="accordion-collapse collapse" data-bs-parent="#help-faq">
+                    <div class="accordion-body meta">
+                        The offer is removed, along with its PDF catalog. If you only want to hide it, use Close instead. Closed offers stay in your list.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item card-soft mb-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-5">
+                        How do students apply to my offers?
+                    </button>
+                </h2>
+                <div id="faq-5" class="accordion-collapse collapse" data-bs-parent="#help-faq">
+                    <div class="accordion-body meta">
+                        Students browse the catalog and send an application with a motivation message, a CV and a cover letter. Each new application appears on your Notifications page, and your account page shows how many students applied to each offer.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-soft p-4 mb-4">
+            <h5 class="fw-bold mb-2"><i class="bi bi-chat-dots text-primary me-2"></i>Still need help?</h5>
+            <p class="meta small mb-3">
+                Write to the TEK-UP internship office with your company name and a short description of the problem.
+            </p>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary text-start" href="{{ path('account_company_notifications') }}">
+                    <i class="bi bi-bell me-2"></i> Check my notifications
+                </a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('account_company') }}">
+                    <i class="bi bi-person-vcard me-2"></i> Back to my account
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

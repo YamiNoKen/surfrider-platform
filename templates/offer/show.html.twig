@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ offer.title }}{% endblock %}
+
+{% block body %}
+{% set statusClass = offer.status == 'published' ? 'bg-success' : (offer.status == 'closed' ? 'bg-dark' : 'bg-secondary') %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <a class="meta text-decoration-none" href="{{ path('offer_index') }}"><i class="bi bi-arrow-left"></i> Back to catalog</a>
+    {% if canManage %}
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" href="{{ path('offer_edit', {id: offer.id}) }}"><i class="bi bi-pencil"></i> Edit</a>
+            <a class="btn btn-outline-secondary" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> My offers</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card-soft p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-4">
+        <div class="d-flex align-items-center gap-4">
+            <div class="avatar lg">
+                {% if offer.company.logoPath %}
+                    <img src="/{{ offer.company.logoPath }}" alt="">
+                {% else %}
+                    {{ offer.company.name|slice(0, 1)|upper }}
+                {% endif %}
+            </div>
+            <div>
+                <div class="meta mb-1">{{ offer.company.name }} · {{ offer.city }}</div>
+                <h1 class="page-title mb-2">{{ offer.title }}</h1>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if canManage %}
+                        <span class="badge status-badge {{ statusClass }}">{{ offer.status }}</span>
+                    {% endif %}
+                    <span class="badge status-badge bg-primary-subtle text-primary-emphasis">{{ offer.type|replace({'_': ' '})|capitalize }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# The Apply button, or the status of an earlier application, comes from its own fragment. #}
+{% if not canManage %}
+    <div class="mb-4">
+        {{ render(path('application_state', {id: offer.id})) }}
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-soft p-4 p-lg-5 mb-4">
+            <h5 class="fw-bold mb-3">About this internship</h5>
+            {% if offer.description %}
+                <p class="mb-0" style="white-space: pre-line; line-height: 1.7;">{{ offer.description }}</p>
+            {% else %}
+                <p class="meta mb-0">No written description. See the PDF catalog below.</p>
+            {% endif %}
+        </div>
+
+        {% if offer.catalogPath %}
+            <div class="card-soft p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-file-earmark-pdf"></i></div>
+                    <div>
+                        <div class="fw-semibold">PDF catalog</div>
+                        <div class="meta">Full details of this internship</div>
+                    </div>
+                </div>
+                <a class="btn btn-primary" href="/{{ offer.catalogPath }}" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right"></i> Open PDF
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-soft p-4 mb-4">
+            <h5 class="fw-bold mb-3">Key details</h5>
+            <dl class="row mb-0 small">
+                <dt class="col-5 meta">Starts</dt>
+                <dd class="col-7 fw-semibold">{{ offer.startDate|date('d M Y') }}</dd>
+
+                <dt class="col-5 meta">Ends</dt>
+                <dd class="col-7 fw-semibold">{{ offer.endDate|date('d M Y') }}</dd>
+
+                <dt class="col-5 meta">Duration</dt>
+                <dd class="col-7 fw-semibold">{{ offer.durationWeeks }} weeks</dd>
+
+                <dt class="col-5 meta">Places</dt>
+                <dd class="col-7 fw-semibold">{{ offer.nbStudents }}</dd>
+
+                <dt class="col-5 meta">Company</dt>
+                <dd class="col-7 fw-semibold">
+                    <a class="text-decoration-none" href="{{ path('company_show', {id: offer.company.id}) }}">{{ offer.company.name }}</a>
+                </dd>
+            </dl>
+        </div>
+
+        <div class="card-soft p-4">
+            <h5 class="fw-bold mb-3">Skills</h5>
+            {% for skill in offer.skills %}
+                <span class="chip">{{ skill.name }}</span>
+            {% else %}
+                <span class="meta">No skills listed.</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

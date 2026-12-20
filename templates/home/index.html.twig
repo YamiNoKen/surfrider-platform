@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="hero mb-4">
+    <div class="position-relative" style="z-index: 1;">
+        <h1 class="fw-bold mb-2">Welcome to StageHub</h1>
+        <p class="mb-4" style="opacity: .85; max-width: 620px;">
+            Manage partner companies, publish internship offers and help students find the right placement.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-light" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg"></i> New offer</a>
+            <a class="btn btn-outline-light" href="{{ path('company_new') }}"><i class="bi bi-building-add"></i> Add company</a>
+            <a class="btn btn-outline-light" href="{{ path('offer_index') }}"><i class="bi bi-compass"></i> Open catalog</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-soft stat-card h-100">
+            <div class="stat-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-building"></i></div>
+            <div class="stat-value">{{ companyCount }}</div>
+            <div class="stat-label">Companies · {{ verifiedCount }} verified</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-soft stat-card h-100">
+            <div class="stat-icon bg-success-subtle text-success mb-3"><i class="bi bi-megaphone"></i></div>
+            <div class="stat-value">{{ publishedCount }}</div>
+            <div class="stat-label">Published offers</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-soft stat-card h-100">
+            <div class="stat-icon bg-warning-subtle text-warning-emphasis mb-3"><i class="bi bi-pencil-square"></i></div>
+            <div class="stat-value">{{ draftCount }}</div>
+            <div class="stat-label">Drafts waiting to publish</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-soft stat-card h-100">
+            <div class="stat-icon bg-info-subtle text-info-emphasis mb-3"><i class="bi bi-tags"></i></div>
+            <div class="stat-value">{{ skillCount }}</div>
+            <div class="stat-label">Skills in the catalog</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-soft p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent offers</h5>
+                <a class="small text-decoration-none" href="{{ path('offer_manage') }}">View all</a>
+            </div>
+
+            {% for offer in recentOffers %}
+                <a class="d-flex align-items-center gap-3 p-3 rounded-4 text-decoration-none text-body mb-2 border"
+                   href="{{ path('offer_show', {id: offer.id}) }}" style="border-color: var(--sh-border) !important;">
+                    <div class="avatar">{{ offer.company.name|slice(0, 1)|upper }}</div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">{{ offer.title }}</div>
+                        <div class="meta">{{ offer.company.name }} · {{ offer.createdAt|date('d M Y') }}</div>
+                    </div>
+                    <span class="badge status-badge {{ offer.status == 'published' ? 'bg-success' : (offer.status == 'closed' ? 'bg-dark' : 'bg-secondary') }}">
+                        {{ offer.status }}
+                    </span>
+                </a>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox d-block mb-2"></i>
+                    No offers yet. Create your first one to get started.
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-soft p-4 h-100">
+            <h5 class="fw-bold mb-3">Quick links</h5>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_index') }}"><i class="bi bi-compass me-2"></i>Browse the catalog</a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_manage') }}"><i class="bi bi-kanban me-2"></i>Manage offers</a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('company_index') }}"><i class="bi bi-building me-2"></i>View companies</a>
+                <a class="btn btn-primary text-start" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg me-2"></i>Create an offer</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

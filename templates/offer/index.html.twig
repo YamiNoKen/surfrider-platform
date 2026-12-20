@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Internship catalog{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Internship catalog</h1>
+        <p class="page-subtitle">Find a placement that matches your skills, city and schedule.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> My offers</a>
+</div>
+
+<form method="get" class="card-soft p-3 mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-lg-3">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0" style="border-radius: 12px 0 0 12px; border-color: var(--sh-border);"><i class="bi bi-search"></i></span>
+                <input class="form-control border-start-0" name="q" placeholder="Keyword, company or title"
+                       value="{{ criteria.q }}" list="company-suggestions" autocomplete="off"
+                       style="border-radius: 0 12px 12px 0;">
+            </div>
+        </div>
+        <div class="col-lg-2">
+            <select class="form-select" name="skill">
+                <option value="">All skills</option>
+                {% for skill in skills %}
+                    <option value="{{ skill.id }}" {{ criteria.skill == skill.id ? 'selected' : '' }}>{{ skill.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-lg-2">
+            <input class="form-control" name="city" placeholder="City" value="{{ criteria.city }}">
+        </div>
+        <div class="col-lg-2">
+            <input class="form-control" type="number" min="1" name="minWeeks" placeholder="Min weeks" value="{{ criteria.minWeeks }}">
+        </div>
+        <div class="col-lg-2">
+            <input class="form-control" type="number" min="1" name="maxWeeks" placeholder="Max weeks" value="{{ criteria.maxWeeks }}">
+        </div>
+        <div class="col-lg-1 d-grid">
+            <button class="btn btn-primary">Search</button>
+        </div>
+    </div>
+
+    {# Suggestions for the keyword field, built from the companies already in the system. #}
+    <datalist id="company-suggestions">
+        {% for name in companyNames %}
+            <option value="{{ name }}"></option>
+        {% endfor %}
+    </datalist>
+</form>
+
+{% if offers|length == 0 %}
+    <div class="card-soft">
+        <div class="empty-state">
+            <i class="bi bi-search d-block mb-2"></i>
+            <div class="mb-1 fw-semibold text-body">No offers match your search</div>
+            <div>Try removing a filter or searching for a different keyword.</div>
+        </div>
+    </div>
+{% else %}
+    <div class="row g-4">
+        {% for offer in offers %}
+            {% set statusClass = offer.status == 'published' ? 'bg-success' : (offer.status == 'closed' ? 'bg-dark' : 'bg-secondary') %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card-soft offer-card d-flex flex-column">
+                    <span class="badge status-badge {{ statusClass }}">{{ offer.status }}</span>
+
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="avatar">
+                            {% if offer.company.logoPath %}
+                                <img src="/{{ offer.company.logoPath }}" alt="">
+                            {% else %}
+                                {{ offer.company.name|slice(0, 1)|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0 pe-4">
+                            <div class="fw-semibold text-truncate">{{ offer.company.name }}</div>
+                            <div class="meta">{{ offer.city }}</div>
+                        </div>
+                    </div>
+
+                    <a class="fs-5 fw-semibold text-body text-decoration-none stretched-link" href="{{ path('offer_show', {id: offer.id}) }}">
+                        {{ offer.title }}
+                    </a>
+
+                    <div class="meta mt-2 mb-3">
+                        <i class="bi bi-clock"></i>{{ offer.durationWeeks }} weeks
+                        <span class="mx-2">·</span>
+                        <i class="bi bi-people"></i>{{ offer.nbStudents }} place{{ offer.nbStudents > 1 ? 's' : '' }}
+                    </div>
+
+                    <div class="mt-auto">
+                        <div class="mb-3">
+                            {% for skill in offer.skills %}
+                                <span class="chip">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                        {% if offer.catalogPath %}
+                            <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-file-earmark-pdf"></i> PDF catalog</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+        <nav class="mt-4 d-flex justify-content-center">
+            <ul class="pagination">
+                {% for p in 1..pages %}
+                    <li class="page-item {{ p == page ? 'active' : '' }}">
+                        <a class="page-link" href="{{ path('offer_index', app.request.query.all|merge({page: p})) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

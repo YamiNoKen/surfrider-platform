@@ -1,0 +1,48 @@
+{% if offer.status == 'published' %}
+    <div class="card-soft p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        {% if student is null %}
+            <div>
+                <div class="fw-semibold">Create your student profile to apply</div>
+                <div class="meta small">Your profile and CV are sent with every application.</div>
+            </div>
+            <a class="btn btn-primary rounded-pill px-4" href="{{ path('student_profile') }}">
+                <i class="bi bi-person-badge"></i> Create profile
+            </a>
+
+        {% elseif application is null %}
+            <div>
+                <div class="fw-semibold">Interested in this internship?</div>
+                <div class="meta small">Send your application with your CV and a short message.</div>
+            </div>
+            <a class="btn btn-primary rounded-pill px-4" href="{{ path('application_apply', {id: offer.id}) }}">
+                <i class="bi bi-send"></i> Apply
+            </a>
+
+        {% elseif application.canReapply() %}
+            <div>
+                <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2 mb-1">Not retained</span>
+                <div class="meta small">You can send a new application to this offer.</div>
+            </div>
+            <a class="btn btn-outline-primary rounded-pill px-4" href="{{ path('application_apply', {id: offer.id}) }}">
+                <i class="bi bi-arrow-repeat"></i> Apply again
+            </a>
+
+        {% else %}
+            {% set labels = {pending: 'Applied · pending', accepted: 'Accepted', withdrawn: 'Withdrawn'} %}
+            {% set tones = {
+                pending: 'bg-warning-subtle text-warning-emphasis',
+                accepted: 'bg-success-subtle text-success-emphasis',
+                withdrawn: 'bg-secondary-subtle text-secondary-emphasis'
+            } %}
+            <div>
+                <span class="badge rounded-pill {{ tones[application.status] }} px-3 py-2 mb-1">
+                    <i class="bi bi-check2-circle me-1"></i>{{ labels[application.status] }}
+                </span>
+                <div class="meta small">Sent on {{ application.createdAt|date('d M Y') }}</div>
+            </div>
+            <a class="btn btn-outline-secondary rounded-pill px-4" href="{{ path('application_mine') }}">
+                <i class="bi bi-list-check"></i> Track my application
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
