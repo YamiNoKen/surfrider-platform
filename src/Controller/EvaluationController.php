@@ -15,6 +15,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
@@ -23,6 +25,40 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class EvaluationController extends AbstractController
 {
+    public function __construct(
+        #[Autowire('%kernel.project_dir%/var/uploads')]
+        private readonly string $storageDirectory
+    ) {}
+
+
+    #[Route('/evaluations/{id}/report', name: 'app_evaluation_report_download', methods: ['GET'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function downloadReport(int $id, EvaluationRepository $evaluationsRepository): Response
+    {
+        $evaluation = $evaluationsRepository->find($id);
+        $user = $this->getUser();
+        if (!$evaluation instanceof Evaluation || !$user instanceof User) {
+            throw $this->createNotFoundException();
+        }
+
+        $student = $evaluation->getInternshipAgreement()?->getApplication()?->getStudentProfile()?->getUser();
+        $isAuthor = $evaluation->getAuthor()?->getId() !== null
+            && $evaluation->getAuthor()?->getId() === $user->getId();
+        $isStudentOwner = $student?->getId() !== null && $student->getId() === $user->getId();
+        if (!$isAuthor && !$isStudentOwner) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $relativePath = $evaluation->getReportPath();
+        $root = realpath($this->storageDirectory);
+        $file = $relativePath !== null ? realpath($this->storageDirectory.'/'.$relativePath) : false;
+        if ($root === false || $file === false || !str_starts_with($file, $root.DIRECTORY_SEPARATOR) || !is_file($file)) {
+            throw $this->createNotFoundException('The evaluation report is not available.');
+        }
+
+        return $this->file($file, basename($file), ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+    }
+
     #[Route('/supervisor/agreements/{id}/evaluation', name: 'app_supervisor_evaluation_submit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_SUPERVISOR')]
     public function submitAcademic(
