@@ -16,6 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 class Application
 {
     public const STATUS_PENDING = 'pending';
+    /** Compatibility alias used by the agreements module. */
+    public const STATUS_SUBMITTED = self::STATUS_PENDING;
     public const STATUS_ACCEPTED = 'accepted';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_WITHDRAWN = 'withdrawn';
@@ -27,7 +29,6 @@ class Application
         self::STATUS_WITHDRAWN,
     ];
 
-    /** Allowed status transitions. */
     public const TRANSITIONS = [
         self::STATUS_PENDING => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
         self::STATUS_ACCEPTED => [self::STATUS_WITHDRAWN],
@@ -58,7 +59,6 @@ class Application
     #[Assert\Length(max: 2000)]
     private ?string $message = null;
 
-    // PRIVATE relative paths under var/uploads
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $cvPath = null;
 
@@ -71,6 +71,9 @@ class Application
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    #[ORM\OneToOne(mappedBy: 'application', targetEntity: InternshipAgreement::class)]
+    private ?InternshipAgreement $internshipAgreement = null;
+
     #[ORM\PrePersist]
     public function onCreate(): void
     {
@@ -79,70 +82,61 @@ class Application
     }
 
     #[ORM\PreUpdate]
-    public function onUpdate(): void
-    {
-        $this->updatedAt = new \DateTimeImmutable();
-    }
+    public function onUpdate(): void { $this->updatedAt = new \DateTimeImmutable(); }
 
     public function getId(): ?int { return $this->id; }
-
     public function getStudentProfile(): ?StudentProfile { return $this->studentProfile; }
     public function setStudentProfile(?StudentProfile $studentProfile): static { $this->studentProfile = $studentProfile; return $this; }
-
     public function getInternshipOffer(): ?InternshipOffer { return $this->internshipOffer; }
     public function setInternshipOffer(?InternshipOffer $internshipOffer): static { $this->internshipOffer = $internshipOffer; return $this; }
-
     public function getStatus(): string { return $this->status; }
-    public function setStatus(string $status): static { $this->status = $status; return $this; }
+
+    public function setStatus(string $status): static
+    {
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new \InvalidArgumentException('Invalid application status.');
+        }
+        $this->status = $status;
+        return $this;
+    }
 
     public function getMessage(): ?string { return $this->message; }
     public function setMessage(?string $message): static { $this->message = $message; return $this; }
-
     public function getCvPath(): ?string { return $this->cvPath; }
     public function setCvPath(?string $cvPath): static { $this->cvPath = $cvPath; return $this; }
-
     public function getCoverLetterPath(): ?string { return $this->coverLetterPath; }
     public function setCoverLetterPath(?string $coverLetterPath): static { $this->coverLetterPath = $coverLetterPath; return $this; }
-
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function getSubmittedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+
+    public function getInternshipAgreement(): ?InternshipAgreement { return $this->internshipAgreement; }
+    public function setInternshipAgreement(?InternshipAgreement $agreement): static
+    {
+        $this->internshipAgreement = $agreement;
+        if ($agreement !== null && $agreement->getApplication() !== $this) {
+            $agreement->setApplication($this);
+        }
+        return $this;
+    }
 
     public function canTransitionTo(string $newStatus): bool
     {
         return in_array($newStatus, self::TRANSITIONS[$this->status] ?? [], true);
     }
 
-    public function canBeWithdrawn(): bool
-    {
-        return $this->canTransitionTo(self::STATUS_WITHDRAWN);
-    }
+    public function canBeWithdrawn(): bool { return $this->canTransitionTo(self::STATUS_WITHDRAWN); }
+    public function canReapply(): bool { return $this->status === self::STATUS_REJECTED; }
 
-    /**
-     * Only a rejected application can be sent again. Other applications show their current status
-     * and the student cannot apply a second time.
-     */
-    public function canReapply(): bool
-    {
-        return $this->status === self::STATUS_REJECTED;
-    }
-
-    /**
-     * Sends a rejected application again. The same row is reused, so the unique constraint
-     * on student and offer keeps holding and the history stays on one record.
-     *
-     * @throws \DomainException when the application was not rejected
-     */
     public function reapply(?string $message, ?string $cvPath, ?string $coverLetterPath): static
     {
         if (!$this->canReapply()) {
             throw new \DomainException('Only a rejected application can be sent again.');
         }
-
         $this->status = self::STATUS_PENDING;
         $this->message = $message;
         $this->cvPath = $cvPath;
         $this->coverLetterPath = $coverLetterPath;
-
         return $this;
     }
 }
