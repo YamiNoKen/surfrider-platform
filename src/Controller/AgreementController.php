@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\InternshipAgreement;
+use App\Entity\User;
+use App\Repository\InternshipAgreementRepository;
+use App\Service\InternshipAgreementService;
+use App\Service\PdfStorageService;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+class AgreementController extends AbstractController
+{
+    public function __construct(
+        #[Autowire('%kernel.project_dir%/var/uploads')]
+        private readonly string $storageDirectory
+    ) {}
+
+    #[Route('/student/agreements/{id}/sign', name: 'app_student_agreement_sign', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_STUDENT')]
+    public function sign(
+        int $id,
+        Request $request,
+        InternshipAgreementRepository $agreements,
+        InternshipAgreementService $agreementService,
+        PdfStorageService $storage,
+        EntityManagerInterface $entityManager,
+        CsrfTokenManagerInterface $csrf
+    ): Response {
+        $agreement = $agreements->find($id);
+        $student = $this->getUser();
+        if (!$agreement instanceof InternshipAgreement || !$student instanceof User) {
+            throw $this->createNotFoundException();
+        }
+
+        $owner = $agreement->getApplication()?->getStudentProfile()?->getUser();
+        if ($owner === null || $owner->getId() === null || $student->getId() === null || $owner->getId() !== $student->getId()) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($agreement->getStatus() !== InternshipAgreement::STATUS_PENDING) {
+            throw $this->createNotFoundException('This agreement is not awaiting a signature.');
+        }
+
+        if ($request->isMethod('POST')) {
+            if (!$csrf->isTokenValid(new CsrfToken('agreement_sign_'.$id, (string) $request->request->get('_token')))) {
+                $this->addFlash('error', 'The form expired. Please try again.');
+            } else {
+                try {
+                    $uploadedFile = $request->files->get('signed_agreement');
+                    if (!$uploadedFile instanceof UploadedFile) {
+                        throw new \InvalidArgumentException('Choose the signed PDF before submitting.');
+                    }
+
+                    $storedPath = $storage->store($uploadedFile, 'agreements_signed');
+                    $agreementService->sign($agreement, $student, $storedPath);
+                    $entityManager->flush();
+                    $this->addFlash('success', 'Your signed agreement has been uploaded.');
+                    return $this->redirectToRoute('app_home');
+                } catch (\DomainException | \InvalidArgumentException $exception) {
+                    $this->addFlash('error', $exception->getMessage());
+                }
+            }
+        }
+
+        return $this->render('agreement/sign.html.twig', [
+            'agreement' => $agreement,
+            'tokenId' => 'agreement_sign_'.$id,
+        ]);
+    }
+
+    #[Route('/student/agreements/{id}/download', name: 'app_student_agreement_download', methods: ['GET'])]
+    #[IsGranted('ROLE_STUDENT')]
+    public function download(int $id, InternshipAgreementRepository $agreements): Response
+    {
+        $agreement = $agreements->find($id);
+        $student = $this->getUser();
+        if (!$agreement instanceof InternshipAgreement || !$student instanceof User) {
+            throw $this->createNotFoundException();
+        }
+
+        $owner = $agreement->getApplication()?->getStudentProfile()?->getUser();
+        if ($owner === null || $owner->getId() === null || $student->getId() === null || $owner->getId() !== $student->getId()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $relativePath = $agreement->getFilePath();
+        $root = realpath($this->storageDirectory);
+        $file = $relativePath !== null ? realpath($this->storageDirectory.'/'.$relativePath) : false;
+        if ($root === false || $file === false || !str_starts_with($file, $root.DIRECTORY_SEPARATOR) || !is_file($file)) {
+            throw $this->createNotFoundException('The agreement PDF is not available.');
+        }
+
+        return $this->file($file, basename($file), ResponseHeaderBag::DISPOSITION_ATTACHMENT);
+    }
+}
