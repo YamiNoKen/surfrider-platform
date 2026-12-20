@@ -55,7 +55,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'recipient', targetEntity: Notification::class, orphanRemoval: true)]
     private Collection $notifications;
 
-    #[ORM\OneToMany(mappedBy: 'actor', targetEntity: ActivityLog::class, orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'actor', targetEntity: ActivityLog::class)]
     private Collection $activityLogs;
 
     #[ORM\OneToMany(mappedBy: 'author', targetEntity: Evaluation::class)]
