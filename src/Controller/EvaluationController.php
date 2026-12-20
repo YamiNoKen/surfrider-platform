@@ -50,6 +50,7 @@ class EvaluationController extends AbstractController
         Request $request,
         InternshipAgreementRepository $agreements,
         EvaluationService $evaluations,
+        PdfStorageService $storage,
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrf
     ): Response {
