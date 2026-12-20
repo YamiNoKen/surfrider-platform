@@ -26,9 +26,13 @@ class Skill
     #[ORM\ManyToMany(targetEntity: InternshipOffer::class, mappedBy: 'skills')]
     private Collection $offers;
 
+    #[ORM\ManyToMany(targetEntity: StudentProfile::class, mappedBy: 'skills')]
+    private Collection $studentProfiles;
+
     public function __construct()
     {
         $this->offers = new ArrayCollection();
+        $this->studentProfiles = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -38,6 +42,9 @@ class Skill
 
     /** @return Collection<int, InternshipOffer> */
     public function getOffers(): Collection { return $this->offers; }
+
+    /** @return Collection<int, StudentProfile> */
+    public function getStudentProfiles(): Collection { return $this->studentProfiles; }
 
     public function __toString(): string { return (string) $this->name; }
 }
