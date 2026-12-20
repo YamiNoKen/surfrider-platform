@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage users | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Manage users</h1>
+        <p><a href="{{ path('app_admin_dashboard') }}">Dashboard</a> · <a href="{{ path('app_admin_user_create') }}">Create staff account</a></p>
+        {% for message in app.flashes('success') %}<p role="status">{{ message }}</p>{% endfor %}
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Company</th></tr></thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.fullName }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.roles|join(', ') }}</td>
+                    <td>{% if user.company is defined and user.company %}{{ user.company.name }}{% else %}—{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">No user accounts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
