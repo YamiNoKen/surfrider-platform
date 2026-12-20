@@ -33,6 +33,7 @@ jobs:
     env:
       APP_ENV: test
       APP_SECRET: ci-test-secret
+      DEFAULT_URI: http://localhost
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0&charset=utf8mb4
     steps:
       - uses: actions/checkout@v4

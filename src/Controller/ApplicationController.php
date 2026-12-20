@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ApplicationController extends AbstractController
 {
@@ -30,6 +31,7 @@ class ApplicationController extends AbstractController
     }
 
     /** Fragment shown on an offer page: the Apply button, or the status of an earlier application. */
+    #[IsGranted('ROLE_STUDENT')]
     #[Route('/offers/{id}/application-state', name: 'application_state', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function state(InternshipOffer $offer): Response
     {

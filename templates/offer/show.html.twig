@@ -40,7 +40,7 @@
 </div>
 
 {# The Apply button, or the status of an earlier application, comes from its own fragment. #}
-{% if not canManage %}
+{% if app.user.hasRole('ROLE_STUDENT') %}
     <div class="mb-4">
         {{ render(path('application_state', {id: offer.id})) }}
     </div>

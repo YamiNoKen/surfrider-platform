@@ -89,6 +89,7 @@ class CompanyController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_COMPANY')]
     #[Route('/{id<\d+>}/edit', name: 'company_edit', methods: ['GET', 'POST'])]
     public function edit(Company $company, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
     {
@@ -113,6 +114,7 @@ class CompanyController extends AbstractController
         ]);
     }
 
+    #[IsGranted('ROLE_COMPANY')]
     #[Route('/{id<\d+>}/delete', name: 'company_delete', methods: ['POST'])]
     public function delete(Company $company, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
     {
