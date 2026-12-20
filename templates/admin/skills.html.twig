@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% block title %}Skill management{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1 class="page-title">Skill management</h1><p class="page-subtitle">Maintain the shared skill catalog used by students and internship offers.</p></div>
+    <a class="btn btn-outline-secondary" href="{{ path('app_admin_dashboard') }}">Back to dashboard</a>
+</div>
+
+<div class="card-soft p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">Add a skill</h2>
+    <form method="post" class="row g-2 align-items-end">
+        <input type="hidden" name="_token" value="{{ csrf_token('skill_create') }}">
+        <div class="col-md-9">
+            <label class="form-label" for="skill-name">Skill name</label>
+            <input class="form-control" id="skill-name" name="name" maxlength="80" placeholder="e.g. PHP" required>
+        </div>
+        <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Add skill</button></div>
+    </form>
+</div>
+
+<div class="card-soft overflow-hidden">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Skill</th><th>Used by offers</th><th>Used by student profiles</th><th></th></tr></thead>
+            <tbody>
+            {% for skill in skills %}
+                <tr>
+                    <td>
+                        <form method="post" action="{{ path('skill_rename', {id: skill.id}) }}" class="d-flex gap-2">
+                            <input type="hidden" name="_token" value="{{ csrf_token('skill_rename_' ~ skill.id) }}">
+                            <input class="form-control form-control-sm" name="name" value="{{ skill.name }}" maxlength="80" required aria-label="Skill name">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                        </form>
+                    </td>
+                    <td>{{ skill.offers|length }}</td>
+                    <td>{{ skill.studentProfiles|length }}</td>
+                    <td class="text-end">
+                        <form method="post" action="{{ path('skill_delete', {id: skill.id}) }}" onsubmit="return confirm('Delete this skill from the catalog and all profiles/offers?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('skill' ~ skill.id) }}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center meta py-4">No skills in the catalog yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
