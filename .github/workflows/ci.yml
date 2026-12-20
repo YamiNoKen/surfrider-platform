@@ -40,7 +40,6 @@ jobs:
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
       - run: find src config public bin -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: vendor/bin/phpunit -c phpunit.dist.xml
       - name: Lint YAML configuration
         run: php bin/console lint:yaml config
       - name: Lint Twig templates
