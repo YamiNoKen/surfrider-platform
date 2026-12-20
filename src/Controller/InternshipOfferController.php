@@ -6,6 +6,7 @@ use App\Entity\InternshipOffer;
 use App\Entity\Skill;
 use App\Entity\User;
 use App\Form\InternshipOfferType;
+use App\Repository\ApplicationRepository;
 use App\Repository\CompanyRepository;
 use App\Repository\InternshipOfferRepository;
 use App\Repository\SkillRepository;
@@ -245,10 +246,15 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/delete', name: 'offer_delete', methods: ['POST'])]
-    public function delete(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
+    public function delete(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ApplicationRepository $applications, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
         $this->checkCsrf($offer, 'delete', $request);
+
+        if ($applications->count(['internshipOffer' => $offer]) > 0) {
+            $this->addFlash('error', 'This offer already has applications and cannot be deleted. Close it instead to preserve the internship history.');
+            return $this->redirectToRoute('offer_manage');
+        }
 
         $this->deleteCatalogFile($offer);
         $actor = $this->getUser();
