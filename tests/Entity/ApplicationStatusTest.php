@@ -42,7 +42,7 @@ class ApplicationStatusTest extends TestCase
 
     public function testUnknownStatusIsRejected(): void
     {
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
 
         (new Application())->setStatus('pending');
     }
