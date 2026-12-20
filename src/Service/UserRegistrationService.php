@@ -24,6 +24,9 @@ class UserRegistrationService
         if ($email === '' || $firstName === '' || $lastName === '' || $plainPassword === '') {
             throw new \InvalidArgumentException('Email, first name, last name, and password are required.');
         }
+        if (strlen($email) > 180 || strlen($firstName) > 100 || strlen($lastName) > 100) {
+            throw new \\InvalidArgumentException('Email and name fields exceed their maximum allowed length.');
+        }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('A valid email address is required.');
         }
