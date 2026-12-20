@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\InternshipOffer;
-use App\Entity\Skill;
 use App\Entity\User;
 use App\Form\InternshipOfferType;
 use App\Repository\ApplicationRepository;
@@ -57,7 +56,6 @@ class InternshipOfferController extends AbstractController
 
         return $this->render('offer/index.html.twig', [
             'offers' => $paginator,
-            'skills' => $skills->findAllOrderedByName(),
             'companyNames' => $companyNames,
             'criteria' => $criteria,
             'page' => $page,
@@ -84,7 +82,7 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/new', name: 'offer_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current, ActivityLogService $activityLog): Response
+    public function new(Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $company = $current->get();
 
@@ -102,7 +100,6 @@ class InternshipOfferController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid() && $this->checkContent($form, $offer)) {
             $this->applyCatalog($form, $offer);
-            $this->syncSkills($offer, (string) $form->get('skillsText')->getData(), $skills, $em);
             $em->persist($offer);
             $em->flush();
 
@@ -136,17 +133,11 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/edit', name: 'offer_edit', methods: ['GET', 'POST'])]
-    public function edit(InternshipOffer $offer, Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current, ActivityLogService $activityLog): Response
+    public function edit(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
 
         $form = $this->createForm(InternshipOfferType::class, $offer);
-
-        // Pre-fill the comma-separated field with the offer's current skills.
-        if (!$form->isSubmitted()) {
-            $names = array_map(static fn (Skill $s) => $s->getName(), $offer->getSkills()->toArray());
-            $form->get('skillsText')->setData(implode(', ', $names));
-        }
 
         $form->handleRequest($request);
 
@@ -360,41 +351,6 @@ class InternshipOfferController extends AbstractController
         $path = $this->getParameter('kernel.project_dir').'/public/'.$offer->getCatalogPath();
         if (is_file($path)) {
             unlink($path);
-        }
-    }
-
-    /**
-     * Turns "php, Symfony, DOCKER" into skill links for the offer.
-     * Names are saved in uppercase. Existing skills are reused (case-insensitive);
-     * unknown names become new skills.
-     */
-    private function syncSkills(InternshipOffer $offer, string $text, SkillRepository $skills, EntityManagerInterface $em): void
-    {
-        $wanted = [];
-        foreach (explode(',', $text) as $raw) {
-            $name = mb_strtoupper(trim($raw));
-            if ($name !== '') {
-                $wanted[mb_strtolower($name)] = mb_substr($name, 0, 80);
-            }
-        }
-
-        // Unlink skills the company removed from the list.
-        foreach ($offer->getSkills()->toArray() as $skill) {
-            if (!isset($wanted[mb_strtolower($skill->getName())])) {
-                $offer->removeSkill($skill);
-            }
-        }
-
-        // Link existing skills, or create the ones that don't exist yet.
-        foreach ($wanted as $name) {
-            $skill = $skills->findOneByNameInsensitive($name);
-
-            if ($skill === null) {
-                $skill = (new Skill())->setName($name);
-                $em->persist($skill);
-            }
-
-            $offer->addSkill($skill);
         }
     }
 
