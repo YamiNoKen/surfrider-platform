@@ -87,7 +87,7 @@ The model is centered on \`User\` and its role-specific subclasses. Student info
 
 1. **Registration:** Students register with their TEK-UP institutional email (\`@tek-up.tn\`). Public registration always creates a student account; staff roles are provisioned by an administrator.
 2. **Profile completion:** Before applying, a student must enter their student number, program and promotion, and upload a CV (PDF). A profile photo is optional.
-3. **Company verification:** A company representative creates the company profile. An administrator verifies it before the representative can publish offers.
+3. **Company verification:** An administrator provisions a company representative (the account can be linked to an existing company or left unassigned). The representative creates the company profile, then an administrator verifies it before offers can be published.
 4. **Browsing offers:** Students search published offers from verified companies and filter by skill, city and duration.
 5. **Applying:** The student submits a CV and motivation letter (PDF). A student can have only one application per offer. The initial status is \`submitted\`, and the company receives a notification.
 6. **Reviewing:** The company can move an application from \`submitted\` to \`shortlisted\`, \`accepted\` or \`rejected\`. A shortlisted application can then be accepted or rejected. Each change notifies the student.
