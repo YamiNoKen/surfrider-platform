@@ -145,6 +145,11 @@ class CompanyController extends AbstractController
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
 
+        if ($company->getOffers()->count() > 0) {
+            $this->addFlash('error', 'This company has internship offers and cannot be deleted. Keeping it preserves application and agreement history.');
+            return $this->redirectToRoute('company_mine');
+        }
+
         $actor = $this->getUser();
         if ($actor instanceof User) {
             $activityLog->record($actor, 'company.deleted', 'Company', $company->getId(), [
