@@ -1,71 +1,59 @@
 <?php
 
-namespace App\\Entity;
+namespace App\Entity;
 
-use App\\Repository\\UserRepository;
-use Doctrine\\ORM\\Mapping as ORM;
-use Symfony\\Bridge\\Doctrine\\Validator\\Constraints\\UniqueEntity;
-use Symfony\\Component\\Security\\Core\\User\\PasswordAuthenticatedUserInterface;
-use Symfony\\Component\\Security\\Core\\User\\UserInterface;
-use Symfony\\Component\\Validator\\Constraints as Assert;
+use App\Repository\UserRepository;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\\Entity(repositoryClass: UserRepository::class)]
-#[ORM\\Table(name: 'app_user')]
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: 'app_user')]
 #[UniqueEntity(fields: ['email'], message: 'An account already exists with this email.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
-    #[ORM\\Id]
-    #[ORM\\GeneratedValue]
-    #[ORM\\Column]
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\\Column(length: 180, unique: true)]
-    #[Assert\\NotBlank]
-    #[Assert\\Email]
-    #[Assert\\Length(max: 180)]
+    #[ORM\Column(length: 180, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Email]
+    #[Assert\Length(max: 180)]
     private ?string $email = null;
 
-    #[ORM\\Column(length: 100)]
-    #[Assert\\NotBlank]
-    #[Assert\\Length(max: 100)]
+    #[ORM\Column(length: 100)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 100)]
     private ?string $firstName = null;
 
-    #[ORM\\Column(length: 100)]
-    #[Assert\\NotBlank]
-    #[Assert\\Length(max: 100)]
+    #[ORM\Column(length: 100)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 100)]
     private ?string $lastName = null;
 
-    #[ORM\\Column]
+    #[ORM\Column]
     private array $roles = [];
 
-    #[ORM\\Column]
+    #[ORM\Column]
     private ?string $password = null;
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
+    public function getId(): ?int { return $this->id; }
 
-    public function getEmail(): ?string
-    {
-        return $this->email;
-    }
+    public function getEmail(): ?string { return $this->email; }
 
     public function setEmail(string $email): static
     {
-        $this->email = mb_strtolower(trim($email));
+        $this->email = strtolower(trim($email));
         return $this;
     }
 
-    public function getUserIdentifier(): string
-    {
-        return (string) $this->email;
-    }
+    public function getUserIdentifier(): string { return (string) $this->email; }
 
-    public function getFirstName(): ?string
-    {
-        return $this->firstName;
-    }
+    public function getFirstName(): ?string { return $this->firstName; }
 
     public function setFirstName(string $firstName): static
     {
@@ -73,10 +61,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getLastName(): ?string
-    {
-        return $this->lastName;
-    }
+    public function getLastName(): ?string { return $this->lastName; }
 
     public function setLastName(string $lastName): static
     {
@@ -93,7 +78,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $roles = $this->roles;
         $roles[] = 'ROLE_USER';
-
         return array_values(array_unique($roles));
     }
 
@@ -103,10 +87,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getPassword(): ?string
-    {
-        return $this->password;
-    }
+    public function getPassword(): ?string { return $this->password; }
 
     public function setPassword(string $password): static
     {
@@ -119,8 +100,5 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // No temporary sensitive data is stored on this entity.
     }
 
-    public function __toString(): string
-    {
-        return $this->getFullName();
-    }
+    public function __toString(): string { return $this->getFullName(); }
 }
