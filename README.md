@@ -1,6 +1,6 @@
 # StageHub: Internship Management Platform
 
-StageHub is a web platform for managing internships at TEK-UP University of Digital Sciences and similar institutions. It replaces the scattered emails and paper forms used for internship agreements, applications, and evaluations, and it gives universities a clear view of which students are placed.
+StageHub is a web platform for managing internships at TEK-UP University of Digital Sciences and similar institutions. It replaces the scattered emails and paper forms used for internship agreements, applications, and evaluations, and gives the university a clear view of student placements.
 
 ## Problem
 
@@ -8,95 +8,91 @@ Internship paperwork (agreements, applications, evaluations) is spread across em
 
 ## Main Actors
 
-- **Student** (TEK-UP): builds a profile, applies to offers, tracks applications, and downloads documents.
-- **Company representative**: has an agreement with TEK-UP, publishes offers, and reviews applications.
-- **Academic supervisor**: generates and tracks internship agreements and submits academic evaluations.
-- **Administrator**: manages users, roles, skills, and views placement statistics.
+- **Student:** builds a profile, applies to offers, tracks applications, and downloads documents.
+- **Company representative:** manages a company profile, publishes offers after verification, and reviews applications.
+- **Academic supervisor:** generates and tracks internship agreements and submits academic evaluations.
+- **Administrator:** provisions accounts, manages access, verifies companies, and views placement statistics and audit records.
 
 ## Key Features
 
-- Companies publish internship offers with required skills.
+- Company representatives manage company profiles and internship offers.
+- Administrators verify partner companies before their offers can be published.
 - Students build profiles, upload CVs and photos, and apply with a motivation letter.
+- Company representatives review applications and shortlist, accept, or reject candidates.
+- Students track application progress and receive notifications at each status change.
 - Supervisors generate and track internship agreements.
 - Companies and supervisors submit evaluations.
-- Notifications track status changes at every step.
-- Administrators view placement statistics.
+- Administrators filter audit records and export statistics as CSV.
 
 ### File Integration
 
 | File type | Used for |
 |---|---|
-| PDF | Student CVs, motivation letters, signed internship agreements, evaluation reports (downloadable) |
+| PDF | Student CVs, motivation letters, signed internship agreements, evaluation reports |
 | Images | Company logos, student profile photos |
 
 ## Data Model
 
-The platform is built around 10 entities with varied relationship types and an inheritance-friendly `User` model.
+The model is centered on \`User\` and its role-specific subclasses. Student information is kept in a one-to-one \`StudentProfile\`; companies own internship offers; applications connect students to offers; agreements and evaluations complete the internship workflow.
 
-| Entity | Attributes |
+| Entity | Main attributes |
 |---|---|
-| User | id, email, password (hashed), roles, firstName, lastName |
+| User | id, email, hashed password, roles, firstName, lastName |
 | StudentProfile | id, studentNumber, program, promotion, cvPath, photoPath |
-| Company | id, name, sector, city, website, logoPath, verified (bool) |
-| InternshipOffer | id, title, description, startDate, endDate, durationWeeks, city, status (draft, published, closed) |
+| Company | id, name, sector, city, website, logoPath, verified |
+| InternshipOffer | id, title, description, startDate, endDate, durationWeeks, city, status |
 | Skill | id, name |
-| Application | id, status (submitted, shortlisted, accepted, rejected, withdrawn), motivationLetter, letterPath, submittedAt |
-| InternshipAgreement | id, status (draft, pending, signed), filePath, signedAt |
-| Evaluation | id, type (company or academic), score, comments, reportPath, submittedAt |
+| Application | id, status, message, cvPath, coverLetterPath, submittedAt |
+| InternshipAgreement | id, status, filePath, signedAt |
+| Evaluation | id, type, score, comments, reportPath, submittedAt |
 | Notification | id, message, isRead, createdAt |
 | ActivityLog | id, action, entityType, entityId, createdAt |
+| Administrator | User subtype |
+| AcademicSupervisor | User subtype |
+| CompanyRepresentative | User subtype, linked to a company |
 
 ## Team Division
 
 ### Member 1: Offers and Companies
 
-**Entities:** Company, InternshipOffer, Skill
-
-**Scope:**
-- Full CRUD for companies and offers. Skills are managed by administrators.
-- Frontend: company dashboard, offer creation and edit forms, public offer catalog with search and filters (skill, city, duration), offer detail page with logo.
-- Backend: logo upload with validation, offer search and filtering with Doctrine QueryBuilder, pagination, company verification workflow.
+- Company and offer management.
+- Skill management and offer search/filtering.
+- Company verification workflow and validated public assets.
 
 ### Member 2: Students and Applications
 
-**Entities:** StudentProfile, Application, Notification
+- Student profile and application management.
+- PDF uploads, application status transitions and notifications.
+- Student application tracking and private document downloads.
 
-**Scope:**
-- Students manage their profile and applications. Notifications are created and read.
-- Frontend: student profile with CV upload, application form, "My applications" page with status tracking, notification center.
-- Backend: PDF upload validation, application status transitions, notification dispatch on status change, downloadable CV and motivation letter.
+### Member 3: Authentication, Agreements, Evaluations and Administration
 
-### Member 3: Authentication, Agreements, and Administration
-
-**Entities:** User, InternshipAgreement, Evaluation, ActivityLog
-
-**Scope:**
-- Administrators manage users and roles. Supervisors manage agreements. Evaluations are created and edited by their authors.
-- Frontend: login and registration, role-based dashboards, agreement generation and signing page, evaluation forms, admin statistics dashboard, activity log viewer.
-- Backend: security configuration (firewall, roles, voters), PDF agreement generation and download, admin statistics queries, audit logging via event subscribers.
+- User authentication and role-based access.
+- Supervisor agreement generation and signing workflow.
+- Academic and company evaluations.
+- Administrator account management, company verification, statistics, CSV export and audit log.
 
 ## Technical Highlights
 
-- Security with roles and voters for application ownership
-- Forms and file uploads with validation
-- PDF generation for internship agreements
-- Notifications on status changes
-- Search and filtering
-- Admin statistics and audit logs
+- Symfony and Doctrine ORM with MySQL.
+- Role-based access control and ownership checks.
+- Password hashing, login throttling and CSRF protection.
+- Validated PDF/image uploads; private documents are served through ownership-checked routes.
+- PDF agreement generation with remote resources disabled.
+- Notifications for application, agreement and evaluation workflow events.
+- Shared activity logging for important business actions.
 
 ## Workflow
 
-1. **Getting access:** The student registers with a TEK-UP institutional email. Registration is the only entry point. After login, the student sees a dashboard with offers, applications, and notifications.
-2. **Completing the profile:** Before applying, the student enters their program, promotion, and student number, then uploads a CV (PDF) and optionally a profile photo. An incomplete profile blocks applications, so companies always receive usable information.
-3. **Browsing offers:** The student searches the catalog of published offers from verified partner companies. They can filter by skill, city, or duration. Each offer shows the company, required skills, and dates.
-4. **Applying:** The student submits an application with a motivation letter (PDF). The system checks the file type and size, then saves the application as `submitted`. A second application to the same offer is rejected. The company receives a notification.
-5. **Tracking:** The student follows the application on the "My applications" page and can withdraw while it is still open. Each status change triggers a notification:
-   - *Shortlisted:* the company wants to know more.
-   - *Rejected:* the application ends, and the student can apply elsewhere.
-   - *Accepted:* the internship moves to the agreement stage.
-6. **Internship agreement:** After acceptance, the academic supervisor generates the agreement PDF from the application data. The student is notified, downloads the document, and uploads the signed version. Once complete, the supervisor and company are notified and the status becomes `signed`.
-7. **The internship:** The student completes the internship. The platform does not manage daily work, but the signed agreement records a fixed period and status.
-8. **Evaluation:** The company submits its evaluation (score and comments), and the supervisor submits an academic evaluation. Once submitted, the student can view and download both from their profile but cannot edit them.
-9. **Closing:** The application is marked as completed. The activity log records every step for administrator statistics and audits.
+1. **Registration:** Students register with their TEK-UP institutional email (\`@tek-up.tn\`). Public registration always creates a student account; staff roles are provisioned by an administrator.
+2. **Profile completion:** Before applying, a student must enter their student number, program and promotion, and upload a CV (PDF). A profile photo is optional.
+3. **Company verification:** A company representative creates the company profile. An administrator verifies it before the representative can publish offers.
+4. **Browsing offers:** Students search published offers from verified companies and filter by skill, city and duration.
+5. **Applying:** The student submits a CV and motivation letter (PDF). A student can have only one application per offer. The initial status is \`submitted\`, and the company receives a notification.
+6. **Reviewing:** The company can move an application from \`submitted\` to \`shortlisted\`, \`accepted\` or \`rejected\`. A shortlisted application can then be accepted or rejected. Each change notifies the student.
+7. **Tracking:** Students follow their applications and may withdraw while the workflow permits it. A rejected application can be submitted again.
+8. **Internship agreement:** After acceptance, the academic supervisor generates the agreement PDF. The student downloads it and uploads the signed document. The supervisor and company are notified when signing is complete.
+9. **Evaluation:** The company and academic supervisor submit their respective evaluations. The student can view and download the resulting documents.
+10. **Administration and audit:** Administrators review platform statistics, export summary reports as CSV, verify companies and filter the activity log.
 
-Each step notifies the next person who needs to act, so no one has to check for updates manually. This replaces the email chains and paper forms the platform is meant to remove.
+The application statuses are \`submitted\`, \`shortlisted\`, \`accepted\`, \`rejected\` and \`withdrawn\`. The application workflow, database migration and interface use the same status vocabulary.
