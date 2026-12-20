@@ -34,7 +34,7 @@ class Application
     public const TRANSITIONS = [
         self::STATUS_SUBMITTED => [self::STATUS_SHORTLISTED, self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
         self::STATUS_SHORTLISTED => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
-        self::STATUS_ACCEPTED => [self::STATUS_WITHDRAWN],
+        self::STATUS_ACCEPTED => [],
         self::STATUS_REJECTED => [],
         self::STATUS_WITHDRAWN => [],
     ];
