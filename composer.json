@@ -24,7 +24,9 @@
         "symfony/twig-bundle": "7.4.*",
         "symfony/validator": "7.4.*",
         "symfony/yaml": "7.4.*",
-        "twig/twig": "^3.0"
+        "twig/twig": "^3.0",
+        "symfony/security-bundle": "7.4.*",
+        "dompdf/dompdf": "^3.1"
     },
     "config": {
         "allow-plugins": {
@@ -59,8 +61,12 @@
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd"
         },
-        "post-install-cmd": ["@auto-scripts"],
-        "post-update-cmd": ["@auto-scripts"]
+        "post-install-cmd": [
+            "@auto-scripts"
+        ],
+        "post-update-cmd": [
+            "@auto-scripts"
+        ]
     },
     "extra": {
         "symfony": {
