@@ -40,6 +40,16 @@ class ApplicationStatusTest extends TestCase
         self::assertFalse($application->canReapply());
     }
 
+    public function testDomainMethodsMoveApplicationThroughItsWorkflow(): void
+    {
+        $application = new Application();
+
+        $application->shortlist()->accept();
+
+        self::assertSame(Application::STATUS_ACCEPTED, $application->getStatus());
+        self::assertFalse($application->canBeWithdrawn());
+    }
+
     public function testAcceptedApplicationCannotBeWithdrawn(): void
     {
         $application = (new Application())->setStatus(Application::STATUS_ACCEPTED);
