@@ -7,7 +7,6 @@ use App\Entity\StudentProfile;
 use App\Repository\SkillRepository;
 use App\Validator\UploadConstraints;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
