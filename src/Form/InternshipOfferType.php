@@ -3,9 +3,12 @@
 namespace App\Form;
 
 use App\Entity\InternshipOffer;
+use App\Entity\Skill;
+use App\Repository\SkillRepository;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -51,15 +54,16 @@ class InternshipOfferType extends AbstractType
             ->add('nbStudents', IntegerType::class, [
                 'attr' => ['min' => 0],
             ])
-            ->add('skillsText', TextType::class, [
-                'label' => 'Skills',
-                'mapped' => false,
+            ->add('skills', EntityType::class, [
+                'class' => Skill::class,
+                'choice_label' => 'name',
+                'query_builder' => static fn (SkillRepository $skills) => $skills->createQueryBuilder('skill')->orderBy('skill.name', 'ASC'),
+                'multiple' => true,
+                'expanded' => false,
+                'by_reference' => false,
                 'required' => false,
-                'help' => 'Separate skills with commas, for example: PHP, Symfony, Docker. New skills are added automatically.',
-                'attr' => [
-                    'list' => 'skill-list',
-                    'placeholder' => 'PHP, Symfony, Docker',
-                ],
+                'label' => 'Skills',
+                'help' => 'Choose skills from the administrator-managed catalog.',
             ])
             ->add('description', TextareaType::class, [
                 'required' => false,
