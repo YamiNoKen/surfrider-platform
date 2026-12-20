@@ -17,6 +17,24 @@ class ApplicationRepository extends ServiceEntityRepository
         parent::__construct($registry, Application::class);
     }
 
+    /** @return Application[] */
+    public function findAcceptedWithoutAgreement(): array
+    {
+        return $this->createQueryBuilder('application')
+            ->addSelect('profile', 'student', 'offer', 'company')
+            ->join('application.studentProfile', 'profile')
+            ->join('profile.user', 'student')
+            ->join('application.internshipOffer', 'offer')
+            ->join('offer.company', 'company')
+            ->leftJoin('application.internshipAgreement', 'agreement')
+            ->andWhere('application.status = :status')
+            ->andWhere('agreement.id IS NULL')
+            ->setParameter('status', Application::STATUS_ACCEPTED)
+            ->orderBy('application.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     /** @return array<string, int> */
     public function countByStatus(): array
     {
