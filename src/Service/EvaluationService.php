@@ -42,11 +42,14 @@ class EvaluationService
 
         if ($type === Evaluation::TYPE_ACADEMIC) {
             if (!$author instanceof AcademicSupervisor
+                || $author->getId() === null
                 || $agreement->getSupervisor()?->getId() !== $author->getId()) {
                 throw new \DomainException('Only the assigned academic supervisor can submit the academic evaluation.');
             }
         } elseif (!$author instanceof CompanyRepresentative
             || $company === null
+            || $author->getId() === null
+            || $author->getCompany()?->getId() === null
             || $author->getCompany()?->getId() !== $company->getId()) {
             throw new \DomainException('Only a representative of the internship company can submit the company evaluation.');
         }
@@ -86,7 +89,7 @@ class EvaluationService
         ?string $comments = null,
         ?string $reportPath = null
     ): Evaluation {
-        if ($evaluation->getAuthor()?->getId() !== $author->getId()) {
+        if ($author->getId() === null || $evaluation->getAuthor()?->getId() !== $author->getId()) {
             throw new \DomainException('Only the author can edit this evaluation.');
         }
         if ($score < 0 || $score > 100) {
