@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 class PdfStorageService
 {
     public function __construct(
-        #[Autowire('%kernel.project_dir%/public')]
+        #[Autowire('%kernel.project_dir%/var/uploads')]
         private readonly string $storageDirectory
     ) {}
 
@@ -43,20 +43,20 @@ class PdfStorageService
     public function storeGenerated(string $pdfContent, string $category): string
     {
         if (!str_starts_with($pdfContent, '%PDF-')) {
-            throw new \\InvalidArgumentException('Generated document is not a valid PDF stream.');
+            throw new \InvalidArgumentException('Generated document is not a valid PDF stream.');
         }
         if (!preg_match('/^[a-z0-9_-]+$/i', $category)) {
-            throw new \\InvalidArgumentException('Invalid upload category.');
+            throw new \InvalidArgumentException('Invalid upload category.');
         }
 
         $directory = $this->storageDirectory.'/'.$category;
         if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
-            throw new \\RuntimeException('Unable to create the upload directory.');
+            throw new \RuntimeException('Unable to create the upload directory.');
         }
 
         $filename = bin2hex(random_bytes(16)).'.pdf';
         if (file_put_contents($directory.'/'.$filename, $pdfContent, LOCK_EX) === false) {
-            throw new \\RuntimeException('Unable to save the generated PDF.');
+            throw new \RuntimeException('Unable to save the generated PDF.');
         }
 
         return $category.'/'.$filename;
