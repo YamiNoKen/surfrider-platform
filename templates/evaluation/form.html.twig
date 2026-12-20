@@ -10,6 +10,9 @@
         <h1>{{ pageTitle }}</h1>
         <p>Agreement #{{ agreement.id }} — status: {{ agreement.status }}</p>
         {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
+        {% if evaluation and evaluation.reportPath %}
+            <p><a href="{{ path('app_evaluation_report_download', {id: evaluation.id}) }}">Download current evaluation report</a></p>
+        {% endif %}
         <form method="post" enctype="multipart/form-data">
             <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
 
