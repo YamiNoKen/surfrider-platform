@@ -98,8 +98,10 @@ class EvaluationService
 
         $evaluation
             ->setScore($score)
-            ->setComments($comments)
-            ->setReportPath($reportPath);
+            ->setComments($comments);
+        if ($reportPath !== null) {
+            $evaluation->setReportPath($reportPath);
+        }
 
         $this->activityLog->record($author, 'evaluation.updated', 'Evaluation', $evaluation->getId());
 
