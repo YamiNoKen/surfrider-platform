@@ -33,6 +33,7 @@
                     {% endif %}
                     <div>
                         <div class="fw-semibold fs-5">{{ profile.fullName }}</div>
+                        <div class="meta small">{{ profile.user.email }}</div>
                         <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2 mt-1">
                             <i class="bi bi-mortarboard-fill me-1"></i> Student
                         </span>
@@ -89,19 +90,15 @@
 
     <div class="col-lg-4">
         <div class="card-soft p-4">
-            <div class="fw-semibold mb-1">Switch student (dev only)</div>
-            <p class="meta small">Temporary: replaces login until the accounts module is delivered.</p>
-            {% for other in others %}
-                <form method="post" action="{{ path('student_use', {id: other.id}) }}" class="mb-2">
-                    <input type="hidden" name="_token" value="{{ csrf_token('use_student' ~ other.id) }}">
-                    <button class="btn btn-outline-secondary btn-sm w-100 text-start {{ profile.id == other.id ? 'active' : '' }}">
-                        <i class="bi bi-person"></i> {{ other.fullName }}
-                    </button>
-                </form>
-            {% else %}
-                <p class="meta small mb-0">No profile yet.</p>
-            {% endfor %}
+            <div class="fw-semibold mb-2">Profile checklist</div>
+            <p class="meta small mb-3">A complete profile helps companies understand your background before reviewing your application.</p>
+            <ul class="small mb-0 ps-3">
+                <li class="mb-2">Use your account name and institutional email.</li>
+                <li class="mb-2">Keep your study information up to date.</li>
+                <li>Upload a current CV in PDF format.</li>
+            </ul>
         </div>
     </div>
+div>
 </div>
 {% endblock %}
