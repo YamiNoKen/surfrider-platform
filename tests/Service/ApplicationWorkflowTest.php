@@ -4,6 +4,7 @@ namespace App\Tests\Service;
 
 use App\Entity\Application;
 use App\Entity\Company;
+use App\Entity\CompanyRepresentative;
 use App\Entity\InternshipOffer;
 use App\Entity\Notification;
 use App\Entity\StudentProfile;
@@ -65,6 +66,15 @@ class ApplicationWorkflowTest extends KernelTestCase
         self::assertSame(3, $this->em->getRepository(Notification::class)->count(['recipient' => $student->getUser()]));
     }
 
+    public function testCompanyRepresentativeReceivesApplicationNotification(): void
+    {
+        [$student, $offer, $representative] = $this->createData();
+
+        $this->workflow->apply($student, $offer, 'Hello', 'applications/cv/x.pdf', 'applications/letters/x.pdf');
+
+        self::assertSame(1, $this->em->getRepository(Notification::class)->count(['recipient' => $representative]));
+    }
+
     public function testIncompleteStudentProfileCannotApply(): void
     {
         [$student, $offer] = $this->createData();
@@ -102,6 +112,13 @@ class ApplicationWorkflowTest extends KernelTestCase
             ->setDurationWeeks(8)
             ->setStatus($offerStatus);
 
+        $representative = (new CompanyRepresentative())
+            ->setEmail('company.'.bin2hex(random_bytes(4)).'@example.com')
+            ->setFirstName('Company')
+            ->setLastName('Representative')
+            ->setPassword('test-hash')
+            ->setCompany($company);
+
         $user = (new User())
             ->setEmail('test.'.bin2hex(random_bytes(4)).'@example.com')
             ->setFirstName('Test')
@@ -117,10 +134,11 @@ class ApplicationWorkflowTest extends KernelTestCase
 
         $this->em->persist($company);
         $this->em->persist($offer);
+        $this->em->persist($representative);
         $this->em->persist($user);
         $this->em->persist($student);
         $this->em->flush();
 
-        return [$student, $offer];
+        return [$student, $offer, $representative];
     }
 }
