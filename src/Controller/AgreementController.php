@@ -2,8 +2,11 @@
 
 namespace App\Controller;
 
+use App\Entity\AcademicSupervisor;
+use App\Entity\Application;
 use App\Entity\InternshipAgreement;
 use App\Entity\User;
+use App\Repository\ApplicationRepository;
 use App\Repository\InternshipAgreementRepository;
 use App\Service\InternshipAgreementService;
 use App\Service\PdfStorageService;
@@ -25,6 +28,34 @@ class AgreementController extends AbstractController
         #[Autowire('%kernel.project_dir%/var/uploads')]
         private readonly string $storageDirectory
     ) {}
+
+
+    #[Route('/supervisor/applications/{id}/agreement', name: 'app_supervisor_agreement_generate', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPERVISOR')]
+    public function generate(
+        int $id,
+        Request $request,
+        ApplicationRepository $applications,
+        InternshipAgreementService $agreementService,
+        EntityManagerInterface $entityManager,
+        CsrfTokenManagerInterface $csrf
+    ): Response {
+        $application = $applications->find($id);
+        $supervisor = $this->getUser();
+        if (!$application instanceof Application || !$supervisor instanceof AcademicSupervisor) {
+            throw $this->createNotFoundException();
+        }
+
+        if (!$csrf->isTokenValid(new CsrfToken('agreement_generate_'.$id, (string) $request->request->get('_token')))) {
+            throw $this->createAccessDeniedException('Invalid form token.');
+        }
+
+        $agreementService->generate($application, $supervisor);
+        $entityManager->flush();
+        $this->addFlash('success', 'The internship agreement PDF has been generated and the student has been notified.');
+
+        return $this->redirectToRoute('app_home');
+    }
 
     #[Route('/student/agreements/{id}/sign', name: 'app_student_agreement_sign', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_STUDENT')]
