@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ pageTitle }} | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>{{ pageTitle }}</h1>
+        <p>Agreement #{{ agreement.id }} — status: {{ agreement.status }}</p>
+        {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+
+            <label for="score">Score (0–100)</label>
+            <input id="score" type="number" name="score" min="0" max="100" step="1" required value="{{ evaluation ? evaluation.score : '' }}">
+
+            <label for="comments">Comments</label>
+            <textarea id="comments" name="comments" rows="6">{{ evaluation ? evaluation.comments : '' }}</textarea>
+
+            <button type="submit">{{ evaluation ? 'Save changes' : 'Submit evaluation' }}</button>
+        </form>
+    </main>
+</body>
+</html>
