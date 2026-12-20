@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\StudentProfile;
 use App\Entity\User;
 use App\Form\StudentProfileType;
+use App\Service\ActivityLogService;
 use App\Service\CurrentStudentProvider;
 use App\Service\FileStorage;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,6 +25,7 @@ class StudentProfileController extends AbstractController
         private readonly CurrentStudentProvider $current,
         private readonly FileStorage $storage,
         private readonly EntityManagerInterface $em,
+        private readonly ActivityLogService $activityLog,
     ) {}
 
     #[Route('/student/profile', name: 'student_profile', methods: ['GET', 'POST'])]
@@ -64,6 +66,14 @@ class StudentProfileController extends AbstractController
 
             $profile->setUser($user);
             $this->em->persist($profile);
+            $this->em->flush();
+
+            $this->activityLog->record(
+                $user,
+                $isNew ? 'student_profile.created' : 'student_profile.updated',
+                'StudentProfile',
+                $profile->getId()
+            );
             $this->em->flush();
 
             $this->addFlash('success', $isNew ? 'Your profile has been created.' : 'Your profile has been updated.');
