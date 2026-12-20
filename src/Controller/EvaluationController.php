@@ -10,10 +10,12 @@ use App\Entity\User;
 use App\Repository\EvaluationRepository;
 use App\Repository\InternshipAgreementRepository;
 use App\Service\EvaluationService;
+use App\Service\PdfStorageService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -28,6 +30,7 @@ class EvaluationController extends AbstractController
         Request $request,
         InternshipAgreementRepository $agreements,
         EvaluationService $evaluations,
+        PdfStorageService $storage,
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrf
     ): Response {
@@ -37,7 +40,7 @@ class EvaluationController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_ACADEMIC, $evaluations, $entityManager, $csrf);
+        return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_ACADEMIC, $evaluations, $storage, $entityManager, $csrf);
     }
 
     #[Route('/company/agreements/{id}/evaluation', name: 'app_company_evaluation_submit', methods: ['GET', 'POST'])]
@@ -56,7 +59,7 @@ class EvaluationController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_COMPANY, $evaluations, $entityManager, $csrf);
+        return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_COMPANY, $evaluations, $storage, $entityManager, $csrf);
     }
 
     #[Route('/evaluations/{id}/edit', name: 'app_evaluation_edit', methods: ['GET', 'POST'])]
@@ -66,6 +69,7 @@ class EvaluationController extends AbstractController
         Request $request,
         EvaluationRepository $evaluationsRepository,
         EvaluationService $evaluations,
+        PdfStorageService $storage,
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrf
     ): Response {
@@ -84,7 +88,9 @@ class EvaluationController extends AbstractController
                     if ($score === false) {
                         throw new \InvalidArgumentException('Enter a whole-number score.');
                     }
-                    $evaluations->update($evaluation, $author, $score, (string) $request->request->get('comments'));
+                    $reportFile = $request->files->get('report_pdf');
+                    $reportPath = $reportFile instanceof UploadedFile ? $storage->store($reportFile, 'evaluation_reports') : null;
+                    $evaluations->update($evaluation, $author, $score, (string) $request->request->get('comments'), $reportPath);
                     $entityManager->flush();
                     $this->addFlash('success', 'The evaluation has been updated.');
                     return $this->redirectToRoute('app_home');
@@ -108,6 +114,7 @@ class EvaluationController extends AbstractController
         User $author,
         string $type,
         EvaluationService $evaluations,
+        PdfStorageService $storage,
         EntityManagerInterface $entityManager,
         CsrfTokenManagerInterface $csrf
     ): Response {
@@ -120,7 +127,9 @@ class EvaluationController extends AbstractController
                     if ($score === false) {
                         throw new \InvalidArgumentException('Enter a whole-number score.');
                     }
-                    $evaluations->submit($agreement, $author, $type, $score, (string) $request->request->get('comments'));
+                    $reportFile = $request->files->get('report_pdf');
+                    $reportPath = $reportFile instanceof UploadedFile ? $storage->store($reportFile, 'evaluation_reports') : null;
+                    $evaluations->submit($agreement, $author, $type, $score, (string) $request->request->get('comments'), $reportPath);
                     $entityManager->flush();
                     $this->addFlash('success', 'The evaluation has been submitted.');
                     return $this->redirectToRoute('app_home');
