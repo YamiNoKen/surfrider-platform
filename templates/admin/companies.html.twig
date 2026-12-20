@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% block title %}Company verification{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><h1 class="page-title">Company verification</h1><p class="page-subtitle">Verify partner companies before their offers can be published.</p></div>
+    <a class="btn btn-outline-secondary" href="{{ path('app_admin_dashboard') }}">Back to dashboard</a>
+</div>
+<div class="card-soft overflow-hidden">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Company</th><th>Sector</th><th>City</th><th>Website</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for company in companies %}
+                <tr>
+                    <td class="fw-semibold">{{ company.name }}</td>
+                    <td>{{ company.sector ?? '—' }}</td>
+                    <td>{{ company.city }}</td>
+                    <td>{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener noreferrer">Visit website</a>{% else %}—{% endif %}</td>
+                    <td>
+                        {% if company.verified %}
+                            <span class="badge text-bg-success">Verified</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">Pending verification</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if not company.verified %}
+                            <form method="post" action="{{ path('app_admin_company_verify', {id: company.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('verify_company_' ~ company.id) }}">
+                                <button class="btn btn-sm btn-primary rounded-pill" type="submit">Verify company</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6" class="text-center meta py-4">No companies have been registered yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
