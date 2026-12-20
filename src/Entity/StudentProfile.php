@@ -67,6 +67,14 @@ class StudentProfile
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $cvPath = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Url(message: 'Enter a valid LinkedIn URL.')]
+    private ?string $linkedin = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Url(message: 'Enter a valid GitHub URL.')]
+    private ?string $github = null;
+
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
@@ -152,6 +160,12 @@ class StudentProfile
 
     public function getCvPath(): ?string { return $this->cvPath; }
     public function setCvPath(?string $cvPath): static { $this->cvPath = $cvPath; return $this; }
+
+    public function getLinkedin(): ?string { return $this->linkedin; }
+    public function setLinkedin(?string $linkedin): static { $this->linkedin = $linkedin !== null && trim($linkedin) !== '' ? trim($linkedin) : null; return $this; }
+
+    public function getGithub(): ?string { return $this->github; }
+    public function setGithub(?string $github): static { $this->github = $github !== null && trim($github) !== '' ? trim($github) : null; return $this; }
 
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
