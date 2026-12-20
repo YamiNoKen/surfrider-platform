@@ -2,10 +2,13 @@
 
 namespace App\Form;
 
+use App\Entity\Skill;
 use App\Entity\StudentProfile;
+use App\Repository\SkillRepository;
 use App\Validator\UploadConstraints;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -56,6 +59,17 @@ class StudentProfileType extends AbstractType
                 'required' => false,
                 'label' => 'GitHub profile',
                 'attr' => ['placeholder' => 'https://github.com/your-username'],
+            ])
+            ->add('skills', EntityType::class, [
+                'class' => Skill::class,
+                'choice_label' => 'name',
+                'query_builder' => static fn (SkillRepository $skills) => $skills->createQueryBuilder('skill')->orderBy('skill.name', 'ASC'),
+                'multiple' => true,
+                'expanded' => false,
+                'by_reference' => false,
+                'required' => false,
+                'label' => 'Skills',
+                'attr' => ['class' => 'form-select'],
             ])
             ->add('photoFile', FileType::class, [
                 'mapped' => false,
