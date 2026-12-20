@@ -79,7 +79,17 @@ class StudentProfile
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    // TODO (after Member 3 delivers User): add a OneToOne to App\Entity\User here.
+    #[ORM\OneToOne(inversedBy: 'studentProfile', targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    public function getUser(): ?User { return $this->user; }
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+        if ($user !== null && $user->getStudentProfile() !== $this) { $user->setStudentProfile($this); }
+        return $this;
+    }
 
     #[ORM\PrePersist]
     public function onCreate(): void
