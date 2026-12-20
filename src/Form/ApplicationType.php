@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotNull;
 
 class ApplicationType extends AbstractType
 {
@@ -30,9 +31,12 @@ class ApplicationType extends AbstractType
                 'attr' => ['accept' => 'application/pdf'],
             ])
             ->add('letterFile', FileType::class, [
-                'required' => false,
-                'label' => 'Cover letter (PDF, max 2 MB)',
-                'constraints' => [UploadConstraints::pdf()],
+                'required' => true,
+                'label' => 'Motivation letter (PDF, max 2 MB)',
+                'constraints' => [
+                    new NotNull(message: 'Upload your motivation letter (PDF).'),
+                    UploadConstraints::pdf(),
+                ],
                 'attr' => ['accept' => 'application/pdf'],
             ]);
     }
