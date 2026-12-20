@@ -4,10 +4,12 @@ namespace App\Controller;
 
 use App\Entity\InternshipOffer;
 use App\Entity\Skill;
+use App\Entity\User;
 use App\Form\InternshipOfferType;
 use App\Repository\CompanyRepository;
 use App\Repository\InternshipOfferRepository;
 use App\Repository\SkillRepository;
+use App\Service\ActivityLogService;
 use App\Service\CurrentCompany;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -81,7 +83,7 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/new', name: 'offer_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current): Response
+    public function new(Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $company = $current->get();
 
@@ -102,6 +104,12 @@ class InternshipOfferController extends AbstractController
             $this->syncSkills($offer, (string) $form->get('skillsText')->getData(), $skills, $em);
             $em->persist($offer);
             $em->flush();
+
+            $actor = $this->getUser();
+            if ($actor instanceof User) {
+                $activityLog->record($actor, 'offer.created', 'InternshipOffer', $offer->getId());
+                $em->flush();
+            }
 
             $this->addFlash('success', 'Offer saved as draft. Publish it when you are ready.');
 
@@ -127,7 +135,7 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/edit', name: 'offer_edit', methods: ['GET', 'POST'])]
-    public function edit(InternshipOffer $offer, Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current): Response
+    public function edit(InternshipOffer $offer, Request $request, EntityManagerInterface $em, SkillRepository $skills, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
 
@@ -146,6 +154,12 @@ class InternshipOfferController extends AbstractController
             $this->syncSkills($offer, (string) $form->get('skillsText')->getData(), $skills, $em);
             $em->flush();
 
+            $actor = $this->getUser();
+            if ($actor instanceof User) {
+                $activityLog->record($actor, 'offer.updated', 'InternshipOffer', $offer->getId());
+                $em->flush();
+            }
+
             $this->addFlash('success', 'Offer updated.');
 
             return $this->redirectToRoute('offer_manage');
@@ -162,7 +176,7 @@ class InternshipOfferController extends AbstractController
 
     /** Publishing is refused unless the offer's company is verified. */
     #[Route('/{id<\d+>}/publish', name: 'offer_publish', methods: ['POST'])]
-    public function publish(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
+    public function publish(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
         $this->checkCsrf($offer, 'publish', $request);
@@ -170,6 +184,11 @@ class InternshipOfferController extends AbstractController
         try {
             $offer->publish();
             $em->flush();
+            $actor = $this->getUser();
+            if ($actor instanceof User) {
+                $activityLog->record($actor, 'offer.published', 'InternshipOffer', $offer->getId());
+                $em->flush();
+            }
             $this->addFlash('success', 'Offer published.');
         } catch (\LogicException $e) {
             $this->addFlash('error', $e->getMessage());
@@ -179,13 +198,18 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/close', name: 'offer_close', methods: ['POST'])]
-    public function close(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
+    public function close(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
         $this->checkCsrf($offer, 'close', $request);
 
         $offer->close();
         $em->flush();
+        $actor = $this->getUser();
+        if ($actor instanceof User) {
+            $activityLog->record($actor, 'offer.closed', 'InternshipOffer', $offer->getId());
+            $em->flush();
+        }
         $this->addFlash('success', 'Offer closed.');
 
         return $this->redirectToRoute('offer_manage');
@@ -196,7 +220,7 @@ class InternshipOfferController extends AbstractController
      * because an offer needs at least one of the two.
      */
     #[Route('/{id<\d+>}/catalog/delete', name: 'offer_pdf_delete', methods: ['POST'])]
-    public function deletePdf(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
+    public function deletePdf(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
         $this->checkCsrf($offer, 'pdf', $request);
@@ -209,6 +233,11 @@ class InternshipOfferController extends AbstractController
             $this->deleteCatalogFile($offer);
             $offer->setCatalogPath(null);
             $em->flush();
+            $actor = $this->getUser();
+            if ($actor instanceof User) {
+                $activityLog->record($actor, 'offer.catalog_deleted', 'InternshipOffer', $offer->getId());
+                $em->flush();
+            }
             $this->addFlash('success', 'PDF catalog deleted.');
         }
 
@@ -216,12 +245,16 @@ class InternshipOfferController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/delete', name: 'offer_delete', methods: ['POST'])]
-    public function delete(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
+    public function delete(InternshipOffer $offer, Request $request, EntityManagerInterface $em, CurrentCompany $current, ActivityLogService $activityLog): Response
     {
         $this->assertOwner($offer, $current);
         $this->checkCsrf($offer, 'delete', $request);
 
         $this->deleteCatalogFile($offer);
+        $actor = $this->getUser();
+        if ($actor instanceof User) {
+            $activityLog->record($actor, 'offer.deleted', 'InternshipOffer', $offer->getId());
+        }
         $em->remove($offer);
         $em->flush();
         $this->addFlash('success', 'Offer deleted.');
