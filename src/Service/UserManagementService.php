@@ -65,7 +65,7 @@ class UserManagementService
         string $plainPassword
     ): void {
         if ($admin->getId() === null) {
-            throw new \\DomainException('An authenticated, persisted administrator is required to manage accounts.');
+            throw new \DomainException('An authenticated, persisted administrator is required to manage accounts.');
         }
 
         $email = strtolower(trim($email));
@@ -76,7 +76,7 @@ class UserManagementService
             throw new \InvalidArgumentException('A valid email, first name, last name, and password of at least 8 characters are required.');
         }
         if (strlen($email) > 180 || strlen($firstName) > 100 || strlen($lastName) > 100) {
-            throw new \\InvalidArgumentException('Email and name fields exceed their maximum allowed length.');
+            throw new \InvalidArgumentException('Email and name fields exceed their maximum allowed length.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('A valid email address is required.');
