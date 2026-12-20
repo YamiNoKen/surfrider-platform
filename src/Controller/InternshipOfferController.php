@@ -143,7 +143,6 @@ class InternshipOfferController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid() && $this->checkContent($form, $offer)) {
             $this->applyCatalog($form, $offer);
-            $this->syncSkills($offer, (string) $form->get('skillsText')->getData(), $skills, $em);
             $em->flush();
 
             $actor = $this->getUser();
