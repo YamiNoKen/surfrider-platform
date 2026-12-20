@@ -54,7 +54,6 @@ class StudentProfile
     private ?string $fieldOfStudy = null;
 
     #[ORM\Column(length: 20, nullable: true)]
-    #[Assert\Choice(choices: self::LEVELS)]
     private ?string $studyLevel = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
