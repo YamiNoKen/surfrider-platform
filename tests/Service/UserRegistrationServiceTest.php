@@ -12,23 +12,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserRegistrationServiceTest extends TestCase
 {
-    public function testRegistrationRejectsNonInstitutionalEmail(): void
-    {
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-        $entityManager->expects(self::never())->method('getRepository');
-
-        $service = new UserRegistrationService(
-            $entityManager,
-            $this->createMock(UserPasswordHasherInterface::class),
-            $this->createMock(ActivityLogService::class)
-        );
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('@tek-up.tn');
-
-        $service->registerStudent('student@example.com', 'Test', 'Student', 'a-secure-password');
-    }
-
     public function testRegistrationRequiresAtLeastTwelvePasswordCharacters(): void
     {
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -43,10 +26,10 @@ class UserRegistrationServiceTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('12 characters');
 
-        $service->registerStudent('student@tek-up.tn', 'Test', 'Student', 'short');
+        $service->registerStudent('student@example.com', 'Test', 'Student', 'short');
     }
 
-    public function testRegistrationCreatesOnlyAStudentRoleAndHashesPassword(): void
+    public function testRegistrationAcceptsAnyValidEmailAndCreatesOnlyAStudentRole(): void
     {
         $repository = $this->createMock(EntityRepository::class);
         $repository->method('findOneBy')->willReturn(null);
@@ -66,9 +49,9 @@ class UserRegistrationServiceTest extends TestCase
         $activityLog->expects(self::once())->method('record');
 
         $service = new UserRegistrationService($entityManager, $hasher, $activityLog);
-        $user = $service->registerStudent('STUDENT@TEK-UP.TN', 'Test', 'Student', 'a-secure-password');
+        $user = $service->registerStudent('STUDENT@gmail.com', 'Test', 'Student', 'a-secure-password');
 
-        self::assertSame('student@tek-up.tn', $user->getEmail());
+        self::assertSame('student@gmail.com', $user->getEmail());
         self::assertSame('hashed-password', $user->getPassword());
         self::assertTrue($user->hasRole(User::ROLE_STUDENT));
         self::assertFalse($user->hasRole(User::ROLE_ADMIN));
