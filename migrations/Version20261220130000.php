@@ -125,6 +125,14 @@ final class Version20261220130000 extends AbstractMigration
             PRIMARY KEY(id)
         ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
 
+        $this->addSql("CREATE TABLE student_profile_skill (
+            student_profile_id INT NOT NULL,
+            skill_id INT NOT NULL,
+            INDEX IDX_FC75833B2125FF59 (student_profile_id),
+            INDEX IDX_FC75833B5585C142 (skill_id),
+            PRIMARY KEY (student_profile_id, skill_id)
+        ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_0900_ai_ci` ENGINE = InnoDB");
+
         $this->addSql('ALTER TABLE administrator ADD CONSTRAINT FK_58DF0651BF396750 FOREIGN KEY (id) REFERENCES app_user (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE academic_supervisor ADD CONSTRAINT FK_AB71224CBF396750 FOREIGN KEY (id) REFERENCES app_user (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE company_representative ADD CONSTRAINT FK_BCF16ADBF396750 FOREIGN KEY (id) REFERENCES app_user (id) ON DELETE CASCADE');
@@ -132,6 +140,8 @@ final class Version20261220130000 extends AbstractMigration
         $this->addSql('ALTER TABLE activity_log ADD CONSTRAINT FK_FD06F64710DAF24A FOREIGN KEY (actor_id) REFERENCES app_user (id) ON DELETE RESTRICT');
         $this->addSql('ALTER TABLE internship_agreement ADD CONSTRAINT FK_9CC8316619E9AC5F FOREIGN KEY (supervisor_id) REFERENCES academic_supervisor (id) ON DELETE RESTRICT');
         $this->addSql('ALTER TABLE internship_agreement ADD CONSTRAINT FK_9CC831663E030ACD FOREIGN KEY (application_id) REFERENCES application (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE student_profile_skill ADD CONSTRAINT FK_FC75833B2125FF59 FOREIGN KEY (student_profile_id) REFERENCES student_profile (id) ON DELETE CASCADE');
+        $this->addSql('ALTER TABLE student_profile_skill ADD CONSTRAINT FK_FC75833B5585C142 FOREIGN KEY (skill_id) REFERENCES skill (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE evaluation ADD CONSTRAINT FK_1323A57579F93F0E FOREIGN KEY (internship_agreement_id) REFERENCES internship_agreement (id) ON DELETE CASCADE');
         $this->addSql('ALTER TABLE evaluation ADD CONSTRAINT FK_1323A575F675F31B FOREIGN KEY (author_id) REFERENCES app_user (id) ON DELETE RESTRICT');
     }
@@ -155,6 +165,7 @@ final class Version20261220130000 extends AbstractMigration
         $this->addSql('ALTER TABLE student_profile DROP user_id, DROP student_number, DROP program, DROP promotion');
         $this->addSql('ALTER TABLE student_profile ADD UNIQUE INDEX UNIQ_STUDENT_EMAIL (email)');
 
+        $this->addSql('DROP TABLE student_profile_skill');
         $this->addSql('DROP TABLE evaluation');
         $this->addSql('DROP TABLE internship_agreement');
         $this->addSql('DROP TABLE activity_log');

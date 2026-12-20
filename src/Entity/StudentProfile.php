@@ -8,7 +8,8 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StudentProfileRepository::class)]
-#[ORM\Table(name: 'student_profile', uniqueConstraints: [new ORM\UniqueConstraint(name: 'UNIQ_STUDENT_NUMBER', columns: ['student_number'])])]
+#[ORM\Table(name: 'student_profile')]
+#[ORM\UniqueConstraint(name: 'UNIQ_STUDENT_NUMBER', columns: ['student_number'])]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity(fields: ['studentNumber'], message: 'A student profile already exists with this student number.')]
 class StudentProfile
