@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Entity;
+namespace App\Entity;
 
-use Doctrine\\ORM\\Mapping as ORM;
+use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\\Entity]
-#[ORM\\Table(name: 'administrator')]
+#[ORM\Entity]
+#[ORM\Table(name: 'administrator')]
 class Administrator extends User
 {
     public function getRoles(): array
