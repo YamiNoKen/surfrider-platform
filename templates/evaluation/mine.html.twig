@@ -1,35 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My internship evaluations | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>My internship evaluations</h1>
-        <table>
-            <thead><tr><th>Type</th><th>Score</th><th>Comments</th><th>Submitted</th><th>Report</th></tr></thead>
-            <tbody>
-            {% for evaluation in evaluations %}
-                <tr>
-                    <td>{{ evaluation.type|capitalize }}</td>
-                    <td>{{ evaluation.score }}/100</td>
-                    <td>{{ evaluation.comments ?? '—' }}</td>
-                    <td>{{ evaluation.submittedAt ? evaluation.submittedAt|date('Y-m-d') : '—' }}</td>
-                    <td>
-                        {% if evaluation.reportPath %}
-                            <a href="{{ path('app_evaluation_report_download', {id: evaluation.id}) }}">Download PDF</a>
-                        {% else %}
-                            —
-                        {% endif %}
-                    </td>
-                </tr>
-            {% else %}
-                <tr><td colspan="5">No evaluations are available yet.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </main>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block title %}My evaluations{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">My internship evaluations</h1><p class="page-subtitle">Evaluations submitted for your signed internship agreements.</p></div>
+<div class="card-soft overflow-hidden"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Internship</th><th>Type</th><th>Score</th><th>Submitted</th><th>Report</th></tr></thead>
+    <tbody>
+    {% for evaluation in evaluations %}
+        <tr>
+            <td class="fw-semibold">{{ evaluation.internshipAgreement.application.internshipOffer.title }}</td>
+            <td>{{ evaluation.type|capitalize }}</td>
+            <td><strong>{{ evaluation.score }}/100</strong></td>
+            <td>{{ evaluation.submittedAt ? evaluation.submittedAt|date('d M Y') : '—' }}</td>
+            <td>{% if evaluation.reportPath %}<a href="{{ path('app_evaluation_report_download', {id: evaluation.id}) }}">Download PDF</a>{% else %}<span class="meta">—</span>{% endif %}</td>
+        </tr>
+    {% else %}<tr><td colspan="5" class="text-center meta py-4">No evaluations are available yet.</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}
