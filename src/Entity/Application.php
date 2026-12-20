@@ -134,6 +134,36 @@ class Application
         return in_array($newStatus, self::TRANSITIONS[$this->status] ?? [], true);
     }
 
+    public function shortlist(): static
+    {
+        return $this->transitionTo(self::STATUS_SHORTLISTED);
+    }
+
+    public function accept(): static
+    {
+        return $this->transitionTo(self::STATUS_ACCEPTED);
+    }
+
+    public function reject(): static
+    {
+        return $this->transitionTo(self::STATUS_REJECTED);
+    }
+
+    public function withdraw(): static
+    {
+        return $this->transitionTo(self::STATUS_WITHDRAWN);
+    }
+
+    private function transitionTo(string $status): static
+    {
+        if (!$this->canTransitionTo($status)) {
+            throw new \DomainException(sprintf('Cannot change an application from "%s" to "%s".', $this->status, $status));
+        }
+
+        $this->status = $status;
+        return $this;
+    }
+
     public function canBeWithdrawn(): bool
     {
         return $this->canTransitionTo(self::STATUS_WITHDRAWN);
