@@ -1,0 +1,27 @@
+/vendor/
+/var/
+/public/bundles/
+/.env.local
+/.env.local.php
+/.env.*.local
+/.phpunit.result.cache
+/phpunit.xml
+/public/uploads/
+.DS_Store
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+/.env
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

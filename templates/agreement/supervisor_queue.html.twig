@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}Agreements to generate{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">Agreements to generate</h1><p class="page-subtitle">Accepted applications waiting for an internship agreement.</p></div>
+<div class="card-soft overflow-hidden"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Student</th><th>Student number</th><th>Internship</th><th>Company</th><th></th></tr></thead>
+    <tbody>
+    {% for application in applications %}
+        <tr>
+            <td class="fw-semibold">{{ application.studentProfile.user.fullName }}</td>
+            <td>{{ application.studentProfile.studentNumber ?? '—' }}</td>
+            <td>{{ application.internshipOffer.title }}</td>
+            <td>{{ application.internshipOffer.company.name }}</td>
+            <td class="text-end"><form method="post" action="{{ path('app_supervisor_agreement_generate', {id: application.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('agreement_generate_' ~ application.id) }}"><button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-file-earmark-pdf"></i> Generate PDF</button></form></td>
+        </tr>
+    {% else %}<tr><td colspan="5" class="text-center meta py-4">No accepted applications are waiting for an agreement.</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

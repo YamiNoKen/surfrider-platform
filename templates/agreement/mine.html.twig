@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% block title %}My agreements{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">My internship agreements</h1><p class="page-subtitle">Download your agreement and upload the signed copy when ready.</p></div>
+<div class="card-soft overflow-hidden"><div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Internship</th><th>Company</th><th>Status</th><th>Document</th><th></th></tr></thead>
+    <tbody>
+    {% for agreement in agreements %}
+        <tr>
+            <td class="fw-semibold">{{ agreement.application.internshipOffer.title }}</td>
+            <td>{{ agreement.application.internshipOffer.company.name }}</td>
+            <td><span class="badge text-bg-{{ agreement.status == 'signed' ? 'success' : (agreement.status == 'pending' ? 'warning' : 'secondary') }}">{{ agreement.status|capitalize }}</span></td>
+            <td>{% if agreement.filePath %}<a href="{{ path('app_student_agreement_download', {id: agreement.id}) }}">Download PDF</a>{% else %}<span class="meta">Not generated</span>{% endif %}</td>
+            <td class="text-end">{% if agreement.status == 'pending' %}<a class="btn btn-sm btn-primary" href="{{ path('app_student_agreement_sign', {id: agreement.id}) }}">Upload signed copy</a>{% endif %}</td>
+        </tr>
+    {% else %}<tr><td colspan="5" class="text-center meta py-4">No internship agreements are available yet.</td></tr>{% endfor %}
+    </tbody>
+</table></div></div>
+{% endblock %}

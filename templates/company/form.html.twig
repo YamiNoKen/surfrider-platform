@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+<a class="meta text-decoration-none" href="{{ company is defined and company.id ? path('company_show', {id: company.id}) : path('company_index') }}">
+    <i class="bi bi-arrow-left"></i> Back
+</a>
+
+<div class="d-flex align-items-center gap-3 mt-3 mb-4">
+    <div>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Companies must be verified by an administrator before they can publish offers.</p>
+    </div>
+</div>
+
+<div class="card-soft p-4 p-lg-5">
+    {{ form_start(form) }}
+        <div class="row g-4">
+            <div class="col-md-6">{{ form_row(form.name) }}</div>
+            <div class="col-md-6">{{ form_row(form.sector) }}</div>
+            <div class="col-md-6">{{ form_row(form.city) }}</div>
+            <div class="col-md-6">{{ form_row(form.website) }}</div>
+
+            <div class="col-12">
+                <div class="p-4 rounded-4" style="background: var(--sh-bg);">
+                    <div class="d-flex align-items-center gap-2 mb-2 fw-semibold">
+                        <i class="bi bi-image text-primary"></i> Company logo
+                    </div>
+                    {{ form_row(form.logoFile) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a class="btn btn-outline-secondary" href="{{ company is defined and company.id ? path('company_show', {id: company.id}) : path('company_index') }}">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2"></i> Save company</button>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My applications{% endblock %}
+
+{% block body %}
+    {% set badges = {pending: 'warning', accepted: 'success', rejected: 'danger', withdrawn: 'secondary'} %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">My applications</h1>
+            <div class="text-secondary small">{{ student.fullName }} · {{ total }} result{{ total != 1 ? 's' : '' }}</div>
+        </div>
+        <a href="{{ path('offer_index') }}" class="btn btn-outline-primary rounded-pill">Browse offers</a>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ path('application_mine') }}" class="btn btn-sm rounded-pill {{ status is null ? 'btn-dark' : 'btn-outline-dark' }}">All</a>
+        {% for s in statuses %}
+            <a href="{{ path('application_mine', {status: s}) }}" class="btn btn-sm rounded-pill {{ status == s ? 'btn-dark' : 'btn-outline-dark' }}">{{ s|capitalize }}</a>
+        {% endfor %}
+    </div>
+
+    {% if total == 0 %}
+        <div class="card rounded-4 border-0 shadow-sm p-5 text-center text-secondary">
+            <i class="bi bi-inbox fs-1"></i>
+            <div class="mt-2">No application found.</div>
+        </div>
+    {% else %}
+        <div class="card rounded-4 border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th>Offer</th><th>Company</th><th>Sent on</th><th>Status</th><th>Files</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    {% for a in applications %}
+                        <tr>
+                            <td><a href="{{ path('offer_show', {id: a.internshipOffer.id}) }}">{{ a.internshipOffer.title }}</a></td>
+                            <td>{{ a.internshipOffer.company.name }}</td>
+                            <td>{{ a.createdAt|date('Y-m-d') }}</td>
+                            <td><span class="badge text-bg-{{ badges[a.status] }}">{{ a.status|capitalize }}</span></td>
+                            <td>
+                                {% if a.cvPath %}<a href="{{ path('application_download', {id: a.id, type: 'cv'}) }}" target="_blank">CV</a>{% endif %}
+                                {% if a.coverLetterPath %} · <a href="{{ path('application_download', {id: a.id, type: 'letter'}) }}" target="_blank">Letter</a>{% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if a.canBeWithdrawn %}
+                                    <form method="post" action="{{ path('application_withdraw', {id: a.id}) }}" onsubmit="return confirm('Withdraw this application?')">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('withdraw' ~ a.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill">Withdraw</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% for p in 1..pages %}
+                        <li class="page-item {{ p == page ? 'active' : '' }}">
+                            <a class="page-link" href="{{ path('application_mine', {status: status, page: p}) }}">{{ p }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

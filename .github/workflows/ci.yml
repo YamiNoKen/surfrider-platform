@@ -1,0 +1,98 @@
+name: StageHub integration checks
+
+on:
+  push:
+    branches: [integration/member-3]
+  pull_request:
+    branches: [integration/member-3, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stagehub-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: stagehub
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: test
+      APP_SECRET: ci-test-secret
+      DEFAULT_URI: http://localhost
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0&charset=utf8mb4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: ctype, iconv, dom, mbstring, pdo_mysql, fileinfo, gd
+          coverage: none
+
+      # composer.lock predates the new security and PDF dependencies.
+      # Resolve them here; the lock is committed after all checks pass.
+      - name: Resolve and install dependencies
+        run: composer update --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: PHP syntax
+        run: find src config public bin tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Prepare environment file
+        run: cp .env.example .env
+
+      - name: Clear Symfony cache
+        run: php bin/console cache:clear --env=test
+
+      - name: Lint YAML configuration
+        run: php bin/console lint:yaml config
+
+      - name: Lint Twig templates
+        run: php bin/console lint:twig templates
+
+      - name: Create test database
+        run: php bin/console doctrine:database:create --if-not-exists
+
+      - name: Apply legacy schema migrations
+        run: php bin/console doctrine:migrations:migrate 'DoctrineMigrations\Version20261217150311' --no-interaction
+
+      - name: Seed representative legacy data
+        run: php tests/Support/seed-legacy-data.php
+
+      - name: Run account migration and validate mapping
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php tests/Support/verify-legacy-data.php
+          php bin/console doctrine:schema:update --dump-sql
+          php bin/console doctrine:schema:validate
+
+      - name: Run automated tests
+        run: vendor/bin/phpunit -c phpunit.dist.xml
+
+      - name: Commit resolved Composer lock
+        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/member-3'
+        run: |
+          if ! git diff --quiet -- composer.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add composer.lock
+            git commit -m "Update composer.lock for integrated StageHub modules [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage offers{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Manage offers</h1>
+        <p class="page-subtitle">Draft, publish and close internship offers.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" href="{{ path('offer_index') }}"><i class="bi bi-compass"></i> View catalog</a>
+        <a class="btn btn-primary" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg"></i> New offer</a>
+    </div>
+</div>
+
+{% set published = offers|filter(o => o.status == 'published')|length %}
+{% set drafts = offers|filter(o => o.status == 'draft')|length %}
+{% set closed = offers|filter(o => o.status == 'closed')|length %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card-soft stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-megaphone"></i></div>
+            <div><div class="stat-value fs-3">{{ published }}</div><div class="stat-label">Published</div></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-soft stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-pencil-square"></i></div>
+            <div><div class="stat-value fs-3">{{ drafts }}</div><div class="stat-label">Drafts</div></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-soft stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon bg-dark-subtle text-dark"><i class="bi bi-lock"></i></div>
+            <div><div class="stat-value fs-3">{{ closed }}</div><div class="stat-label">Closed</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card-soft overflow-hidden">
+    {% if offers is empty %}
+        <div class="empty-state">
+            <i class="bi bi-kanban d-block mb-2"></i>
+            <div class="mb-3">No offers yet. Create your first internship offer.</div>
+            <a class="btn btn-primary" href="{{ path('offer_new') }}">Create an offer</a>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-soft mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Offer</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for offer in offers %}
+                        <tr>
+                            <td class="ps-4">
+                                <a class="fw-semibold text-body text-decoration-none" href="{{ path('offer_show', {id: offer.id}) }}">{{ offer.title }}</a>
+                                <div class="meta">{{ offer.city }} · {{ offer.durationWeeks }} weeks</div>
+                            </td>
+                            <td>
+                                {{ offer.company.name }}
+                                {% if not offer.company.verified %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis ms-1">unverified</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge status-badge {{ offer.status == 'published' ? 'bg-success' : (offer.status == 'closed' ? 'bg-dark' : 'bg-secondary') }}">{{ offer.status }}</span>
+                            </td>
+                            <td class="meta">{{ offer.createdAt|date('d M Y') }}</td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <a class="btn btn-sm btn-light border icon-btn" href="{{ path('offer_show', {id: offer.id}) }}" title="View"><i class="bi bi-eye"></i></a>
+                                    <a class="btn btn-sm btn-light border icon-btn" href="{{ path('offer_edit', {id: offer.id}) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+
+                                    {% if offer.status != 'published' %}
+                                        <form method="post" action="{{ path('offer_publish', {id: offer.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('publish' ~ offer.id) }}">
+                                            <button class="btn btn-sm btn-success icon-btn" title="Publish"><i class="bi bi-send"></i></button>
+                                        </form>
+                                    {% else %}
+                                        <form method="post" action="{{ path('offer_close', {id: offer.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('close' ~ offer.id) }}">
+                                            <button class="btn btn-sm btn-warning icon-btn" title="Close"><i class="bi bi-slash-circle"></i></button>
+                                        </form>
+                                    {% endif %}
+
+                                    <form method="post" action="{{ path('offer_delete', {id: offer.id}) }}"
+                                          onsubmit="return confirm('Delete this offer?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ offer.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger icon-btn" title="Delete"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

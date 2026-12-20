@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Apply{% endblock %}
+
+{% block body %}
+    <a href="{{ path('offer_show', {id: offer.id}) }}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Back to the offer</a>
+
+    <h1 class="h3 mt-3 mb-1">Apply: {{ offer.title }}</h1>
+    <p class="text-secondary mb-4">{{ offer.company.name }} · {{ offer.city }} · {{ offer.durationWeeks }} weeks</p>
+
+    <div class="card rounded-4 border-0 shadow-sm p-4" style="max-width: 760px">
+        <p class="small text-secondary">
+            Applying as <strong>{{ student.fullName }}</strong>.
+            {% if student.cvPath %}Your profile CV will be used if you do not upload another one.{% endif %}
+        </p>
+
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit" class="btn btn-primary rounded-pill px-4 mt-3">
+                <i class="bi bi-send"></i> Send my application
+            </button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

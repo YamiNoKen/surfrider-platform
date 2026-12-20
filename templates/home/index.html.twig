@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+{% if role == 'company' %}
+    <div class="hero mb-4">
+        <div class="position-relative" style="z-index: 1;">
+            <h1 class="fw-bold mb-2">Welcome, {{ user.firstName }}</h1>
+            <p class="mb-4" style="opacity: .85; max-width: 620px;">
+                {% if company %}
+                    Manage {{ company.name }}, keep your offers up to date and review student applications.
+                {% else %}
+                    Set up your company profile before publishing internship offers.
+                {% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% if company %}
+                    <a class="btn btn-light" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg"></i> New offer</a>
+                    <a class="btn btn-outline-light" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> Manage offers</a>
+                    <a class="btn btn-outline-light" href="{{ path('company_mine') }}"><i class="bi bi-building"></i> My company</a>
+                {% else %}
+                    <a class="btn btn-light" href="{{ path('company_new') }}"><i class="bi bi-building-add"></i> Set up company</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-soft stat-card h-100">
+                <div class="stat-icon bg-success-subtle text-success mb-3"><i class="bi bi-megaphone"></i></div>
+                <div class="stat-value">{{ publishedCount }}</div>
+                <div class="stat-label">Published offers</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card-soft stat-card h-100">
+                <div class="stat-icon bg-warning-subtle text-warning-emphasis mb-3"><i class="bi bi-pencil-square"></i></div>
+                <div class="stat-value">{{ draftCount }}</div>
+                <div class="stat-label">Draft offers</div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="hero mb-4">
+        <div class="position-relative" style="z-index: 1;">
+            <h1 class="fw-bold mb-2">Welcome, {{ user.firstName }}</h1>
+            <p class="mb-4" style="opacity: .85; max-width: 620px;">
+                Find an internship, prepare your application and follow every step from your StageHub workspace.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light" href="{{ path('offer_index') }}"><i class="bi bi-compass"></i> Browse internships</a>
+                <a class="btn btn-outline-light" href="{{ path('student_profile') }}"><i class="bi bi-person-badge"></i> My profile</a>
+                <a class="btn btn-outline-light" href="{{ path('application_mine') }}"><i class="bi bi-send-check"></i> My applications</a>
+            </div>
+        </div>
+    </div>
+
+    {% if profile is null %}
+        <div class="alert alert-info rounded-4 mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Complete your student profile before applying to an internship.
+            <a href="{{ path('student_profile') }}" class="alert-link">Create your profile</a>.
+        </div>
+    {% endif %}
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-soft p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">{{ role == 'company' ? 'Your recent offers' : 'Latest internship offers' }}</h5>
+                <a class="small text-decoration-none" href="{{ role == 'company' ? path('offer_manage') : path('offer_index') }}">View all</a>
+            </div>
+
+            {% for offer in recentOffers %}
+                <a class="d-flex align-items-center gap-3 p-3 rounded-4 text-decoration-none text-body mb-2 border"
+                   href="{{ path('offer_show', {id: offer.id}) }}" style="border-color: var(--sh-border) !important;">
+                    <div class="avatar">{{ offer.company.name|slice(0, 1)|upper }}</div>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">{{ offer.title }}</div>
+                        <div class="meta">{{ offer.company.name }} · {{ offer.city }}</div>
+                    </div>
+                    {% if role == 'company' %}
+                        <span class="badge status-badge {{ offer.status == 'published' ? 'bg-success' : (offer.status == 'closed' ? 'bg-dark' : 'bg-secondary') }}">{{ offer.status }}</span>
+                    {% else %}
+                        <i class="bi bi-arrow-up-right text-secondary"></i>
+                    {% endif %}
+                </a>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox d-block mb-2"></i>
+                    {{ role == 'company' ? 'No offers yet. Create your first offer to get started.' : 'No published offers are available right now. Check the catalog again soon.' }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-soft p-4 h-100">
+            <h5 class="fw-bold mb-3">Quick links</h5>
+            <div class="d-grid gap-2">
+                {% if role == 'company' %}
+                    {% if company %}
+                        <a class="btn btn-outline-primary text-start" href="{{ path('offer_manage') }}"><i class="bi bi-kanban me-2"></i>Manage offers</a>
+                        <a class="btn btn-outline-primary text-start" href="{{ path('company_mine') }}"><i class="bi bi-building me-2"></i>Company profile</a>
+                        <a class="btn btn-primary text-start" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg me-2"></i>Create an offer</a>
+                    {% else %}
+                        <a class="btn btn-primary text-start" href="{{ path('company_new') }}"><i class="bi bi-building-add me-2"></i>Set up your company</a>
+                    {% endif %}
+                {% else %}
+                    <a class="btn btn-outline-primary text-start" href="{{ path('student_profile') }}"><i class="bi bi-person-badge me-2"></i>My student profile</a>
+                    <a class="btn btn-outline-primary text-start" href="{{ path('application_mine') }}"><i class="bi bi-send-check me-2"></i>Track my applications</a>
+                    <a class="btn btn-primary text-start" href="{{ path('offer_index') }}"><i class="bi bi-compass me-2"></i>Explore internships</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
