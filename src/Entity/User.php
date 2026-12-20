@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -47,13 +49,50 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(max: 100)]
     private ?string $lastName = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: StudentProfile::class, cascade: ['persist', 'remove'])]
+    private ?StudentProfile $studentProfile = null;
+
+    #[ORM\OneToMany(mappedBy: 'recipient', targetEntity: Notification::class, orphanRemoval: true)]
+    private Collection $notifications;
+
+    #[ORM\OneToMany(mappedBy: 'actor', targetEntity: ActivityLog::class, orphanRemoval: true)]
+    private Collection $activityLogs;
+
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
     #[ORM\Column]
     private ?string $password = null;
 
+    public function __construct()
+    {
+        $this->notifications = new ArrayCollection();
+        $this->activityLogs = new ArrayCollection();
+    }
+
     public function getId(): ?int { return $this->id; }
+
+    public function getStudentProfile(): ?StudentProfile { return $this->studentProfile; }
+    public function setStudentProfile(?StudentProfile $profile): static
+    {
+        $this->studentProfile = $profile;
+        if ($profile !== null && $profile->getUser() !== $this) { $profile->setUser($this); }
+        return $this;
+    }
+
+    /** @return Collection<int, Notification> */
+    public function getNotifications(): Collection { return $this->notifications; }
+    public function addNotification(Notification $notification): static
+    {
+        if (!$this->notifications->contains($notification)) {
+            $this->notifications->add($notification);
+            $notification->setRecipient($this);
+        }
+        return $this;
+    }
+
+    /** @return Collection<int, ActivityLog> */
+    public function getActivityLogs(): Collection { return $this->activityLogs; }
 
     public function getEmail(): ?string { return $this->email; }
 
