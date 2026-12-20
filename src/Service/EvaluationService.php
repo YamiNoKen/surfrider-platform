@@ -3,26 +3,25 @@
 namespace App\Service;
 
 use App\Entity\AcademicSupervisor;
+use App\Entity\CompanyRepresentative;
 use App\Entity\Evaluation;
 use App\Entity\InternshipAgreement;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
 class EvaluationService
 {
     public function __construct(private readonly EntityManagerInterface $entityManager) {}
 
-    /** Submit either an academic or a company evaluation by an academic supervisor. */
+    /** Submit an evaluation as the assigned academic supervisor or the relevant company representative. */
     public function submit(
         InternshipAgreement $agreement,
-        AcademicSupervisor $supervisor,
+        User $author,
         string $type,
         int $score,
         ?string $comments = null,
         ?string $reportPath = null
     ): Evaluation {
-        if ($agreement->getSupervisor()?->getId() !== $supervisor->getId()) {
-            throw new \DomainException('Only the assigned academic supervisor can submit this evaluation.');
-        }
         if (!in_array($type, Evaluation::TYPES, true)) {
             throw new \InvalidArgumentException('Evaluation type must be academic or company.');
         }
@@ -30,14 +29,36 @@ class EvaluationService
             throw new \InvalidArgumentException('Evaluation score must be between 0 and 100.');
         }
 
+        $application = $agreement->getApplication();
+        $company = $application?->getInternshipOffer()?->getCompany();
+
+        if ($type === Evaluation::TYPE_ACADEMIC) {
+            if (!$author instanceof AcademicSupervisor
+                || $agreement->getSupervisor()?->getId() !== $author->getId()) {
+                throw new \DomainException('Only the assigned academic supervisor can submit the academic evaluation.');
+            }
+        } elseif (!$author instanceof CompanyRepresentative
+            || $company === null
+            || $author->getCompany()?->getId() !== $company->getId()) {
+            throw new \DomainException('Only a representative of the internship company can submit the company evaluation.');
+        }
+
+        foreach ($agreement->getEvaluations() as $existingEvaluation) {
+            if ($existingEvaluation->getType() === $type) {
+                throw new \DomainException('An evaluation of this type already exists for this agreement.');
+            }
+        }
+
         $evaluation = (new Evaluation())
             ->setInternshipAgreement($agreement)
+            ->setAuthor($author)
             ->setType($type)
             ->setScore($score)
             ->setComments($comments)
             ->setReportPath($reportPath);
 
         $agreement->addEvaluation($evaluation);
+        $author->addEvaluation($evaluation);
         $this->entityManager->persist($evaluation);
 
         return $evaluation;
