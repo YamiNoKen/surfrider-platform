@@ -11,6 +11,14 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
+#[ORM\InheritanceType('JOINED')]
+#[ORM\DiscriminatorColumn(name: 'user_type', type: 'string')]
+#[ORM\DiscriminatorMap([
+    'user' => User::class,
+    'academic_supervisor' => AcademicSupervisor::class,
+    'company_representative' => CompanyRepresentative::class,
+    'administrator' => Administrator::class,
+])]
 #[UniqueEntity(fields: ['email'], message: 'An account already exists with this email.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -39,7 +47,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(max: 100)]
     private ?string $lastName = null;
 
-    #[ORM\Column]
+    #[ORM\Column(type: 'json')]
     private array $roles = [];
 
     #[ORM\Column]
