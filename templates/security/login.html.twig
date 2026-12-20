@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Sign in to StageHub</h1>
+        {% if error %}
+            <p role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+        {% endif %}
+        {% for message in app.flashes('error') %}
+            <p role="alert">{{ message }}</p>
+        {% endfor %}
+        <form method="post">
+            <label for="username">Email</label>
+            <input id="username" type="email" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" name="_password" autocomplete="current-password" required>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit">Sign in</button>
+        </form>
+        <p><a href="{{ path('app_register') }}">Create a student account</a></p>
+    </main>
+</body>
+</html>
