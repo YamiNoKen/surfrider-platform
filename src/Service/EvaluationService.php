@@ -33,6 +33,10 @@ class EvaluationService
             throw new \InvalidArgumentException('Evaluation score must be between 0 and 100.');
         }
 
+        if ($agreement->getStatus() !== InternshipAgreement::STATUS_SIGNED) {
+            throw new \DomainException('Evaluations can only be submitted after the agreement is signed.');
+        }
+
         $application = $agreement->getApplication();
         $company = $application?->getInternshipOffer()?->getCompany();
 
@@ -70,6 +74,31 @@ class EvaluationService
             $label = $type === Evaluation::TYPE_COMPANY ? 'company' : 'academic';
             $this->notifications->notify($student, sprintf('Your %s internship evaluation is available.', $label));
         }
+
+        return $evaluation;
+    }
+
+    /** Edit an evaluation without allowing its author, agreement, or type to be changed. */
+    public function update(
+        Evaluation $evaluation,
+        User $author,
+        int $score,
+        ?string $comments = null,
+        ?string $reportPath = null
+    ): Evaluation {
+        if ($evaluation->getAuthor()?->getId() !== $author->getId()) {
+            throw new \DomainException('Only the author can edit this evaluation.');
+        }
+        if ($score < 0 || $score > 100) {
+            throw new \InvalidArgumentException('Evaluation score must be between 0 and 100.');
+        }
+
+        $evaluation
+            ->setScore($score)
+            ->setComments($comments)
+            ->setReportPath($reportPath);
+
+        $this->activityLog->record($author, 'evaluation.updated', 'Evaluation', $evaluation->getId());
 
         return $evaluation;
     }
