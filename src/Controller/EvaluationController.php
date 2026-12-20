@@ -31,6 +31,36 @@ class EvaluationController extends AbstractController
     ) {}
 
 
+
+    #[Route('/student/evaluations', name: 'app_student_evaluations', methods: ['GET'])]
+    #[IsGranted('ROLE_STUDENT')]
+    public function mine(): Response
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $evaluations = [];
+        $profile = $user->getStudentProfile();
+        if ($profile !== null) {
+            foreach ($profile->getApplications() as $application) {
+                $agreement = $application->getInternshipAgreement();
+                if ($agreement !== null) {
+                    foreach ($agreement->getEvaluations() as $evaluation) {
+                        $evaluations[] = $evaluation;
+                    }
+                }
+            }
+        }
+
+        usort($evaluations, static fn (Evaluation $a, Evaluation $b): int =>
+            ($b->getSubmittedAt()?->getTimestamp() ?? 0) <=> ($a->getSubmittedAt()?->getTimestamp() ?? 0)
+        );
+
+        return $this->render('evaluation/mine.html.twig', ['evaluations' => $evaluations]);
+    }
+
     #[Route('/evaluations/{id}/report', name: 'app_evaluation_report_download', methods: ['GET'])]
     #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function downloadReport(int $id, EvaluationRepository $evaluationsRepository): Response
