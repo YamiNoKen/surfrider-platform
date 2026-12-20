@@ -43,11 +43,11 @@ class StudentProfileType extends AbstractType
             ->add('city', TextType::class, ['required' => false])
             ->add('university', TextType::class, ['required' => false])
             ->add('fieldOfStudy', TextType::class, ['required' => false, 'label' => 'Field of study'])
-            ->add('studyLevel', ChoiceType::class, [
+            ->add('studyLevel', TextType::class, [
                 'required' => false,
                 'label' => 'Study level',
-                'placeholder' => 'Choose...',
-                'choices' => array_combine(StudentProfile::LEVELS, StudentProfile::LEVELS),
+                'attr' => ['placeholder' => 'e.g. Year 4 or Engineering'],
+                'constraints' => [new Length(max: 20)],
             ])
             ->add('bio', TextareaType::class, ['required' => false, 'attr' => ['rows' => 4]])
             ->add('linkedin', TextType::class, [
