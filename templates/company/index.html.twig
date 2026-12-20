@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Companies{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Companies</h1>
+        <p class="page-subtitle">Partner companies that publish internship offers.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ path('company_new') }}"><i class="bi bi-plus-lg"></i> New company</a>
+</div>
+
+{% if companies is empty %}
+    <div class="card-soft">
+        <div class="empty-state">
+            <i class="bi bi-building d-block mb-2"></i>
+            <div class="mb-3">No companies yet.</div>
+            <a class="btn btn-primary" href="{{ path('company_new') }}">Add the first company</a>
+        </div>
+    </div>
+{% else %}
+    <div class="row g-4">
+        {% for company in companies %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card-soft p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="avatar">
+                            {% if company.logoPath %}
+                                <img src="/{{ company.logoPath }}" alt="">
+                            {% else %}
+                                {{ company.name|slice(0, 1)|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="min-w-0">
+                            <a class="fw-semibold text-body text-decoration-none fs-5" href="{{ path('company_show', {id: company.id}) }}">
+                                {{ company.name }}
+                            </a>
+                            <div class="meta">{{ company.sector ?: 'No sector' }} · {{ company.city }}</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mb-3">
+                        {% if company.verified %}
+                            <span class="badge status-badge bg-success-subtle text-success-emphasis"><i class="bi bi-patch-check-fill"></i> Verified</span>
+                        {% else %}
+                            <span class="badge status-badge bg-warning-subtle text-warning-emphasis">Awaiting verification</span>
+                        {% endif %}
+                        <span class="badge status-badge bg-primary-subtle text-primary-emphasis">{{ company.offers|length }} offers</span>
+                    </div>
+
+                    <div class="mt-auto d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('company_show', {id: company.id}) }}">View</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('company_edit', {id: company.id}) }}">Edit</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

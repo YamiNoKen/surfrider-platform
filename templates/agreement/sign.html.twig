@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign internship agreement | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Sign internship agreement</h1>
+        <p>Agreement #{{ agreement.id }} — status: {{ agreement.status }}</p>
+        {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
+        {% if agreement.filePath %}
+            <p><a href="{{ path('app_student_agreement_download', {id: agreement.id}) }}">Download agreement PDF</a></p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+            <label for="signed_agreement">Upload the signed agreement (PDF, maximum 10 MB)</label>
+            <input id="signed_agreement" type="file" name="signed_agreement" accept="application/pdf,.pdf" required>
+            <button type="submit">Upload signed agreement</button>
+        </form>
+    </main>
+</body>
+</html>

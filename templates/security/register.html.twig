@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Student registration{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center py-3 py-lg-4">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card-soft p-4 p-md-5">
+            <div class="mb-4">
+                <span class="badge rounded-pill text-bg-primary mb-3">Student account</span>
+                <h1 class="h3 fw-bold mb-2">Create your StageHub account</h1>
+                <p class="meta mb-0">Register to explore internship offers and manage your applications.</p>
+            </div>
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="firstName">First name</label>
+                        <input class="form-control" id="firstName" name="firstName" autocomplete="given-name" placeholder="First name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="lastName">Last name</label>
+                        <input class="form-control" id="lastName" name="lastName" autocomplete="family-name" placeholder="Last name" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Institutional email</label>
+                        <input class="form-control" id="email" type="email" name="email" autocomplete="email" placeholder="name@tek-up.tn" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password_confirmation">Confirm password</label>
+                        <input class="form-control" id="password_confirmation" type="password" name="password_confirmation" minlength="8" autocomplete="new-password" placeholder="Repeat your password" required>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 py-2 mt-4" type="submit">Create student account <i class="bi bi-arrow-right ms-1"></i></button>
+            </form>
+            <p class="text-center meta mt-4 mb-0">Already registered? <a class="fw-semibold text-decoration-none" href="{{ path('app_login') }}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

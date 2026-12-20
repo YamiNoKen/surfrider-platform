@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Agreements to generate | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Accepted applications awaiting agreements</h1>
+        <table>
+            <thead><tr><th>Student</th><th>Student number</th><th>Internship</th><th>Company</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for application in applications %}
+                <tr>
+                    <td>{{ application.studentProfile.user.fullName }}</td>
+                    <td>{{ application.studentProfile.studentNumber }}</td>
+                    <td>{{ application.internshipOffer.title }}</td>
+                    <td>{{ application.internshipOffer.company.name }}</td>
+                    <td>
+                        <form method="post" action="{{ path('app_supervisor_agreement_generate', {id: application.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('agreement_generate_' ~ application.id) }}">
+                            <button type="submit">Generate agreement PDF</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">There are no accepted applications awaiting an agreement.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

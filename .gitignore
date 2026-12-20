@@ -1,0 +1,10 @@
+/vendor/
+/var/
+/.env
+/.env.local
+/.env.*.local
+/public/bundles/
+/public/uploads/*
+!/public/uploads/.gitkeep
+.phpunit.result.cache
+.phpunit.cache

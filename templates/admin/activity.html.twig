@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Activity log | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Activity log</h1>
+        <p><a href="{{ path('app_admin_dashboard') }}">Back to dashboard</a></p>
+        <table>
+            <thead><tr><th>Date</th><th>Actor</th><th>Action</th><th>Entity</th><th>Entity ID</th></tr></thead>
+            <tbody>
+            {% for activity in activities %}
+                <tr>
+                    <td>{{ activity.createdAt|date('Y-m-d H:i:s') }}</td>
+                    <td>{{ activity.actor.fullName }}</td>
+                    <td>{{ activity.action }}</td>
+                    <td>{{ activity.entityType ?? '—' }}</td>
+                    <td>{{ activity.entityId ?? '—' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">No activity recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

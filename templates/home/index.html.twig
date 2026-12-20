@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="hero mb-4">
+    <div class="position-relative" style="z-index: 1;">
+        <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: .12em; opacity: .85;">TEK-UP internship platform</p>
+        <h1 class="fw-bold mb-2">Welcome back, {{ app.user.fullName }}</h1>
+        <p class="mb-4" style="opacity: .88; max-width: 650px;">
+            Your StageHub workspace brings internship opportunities, applications and academic follow-up together in one place.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            {% if is_granted('ROLE_STUDENT') %}
+                <a class="btn btn-light" href="{{ path('offer_index') }}"><i class="bi bi-compass me-1"></i>Explore internships</a>
+                <a class="btn btn-outline-light" href="{{ path('student_profile') }}"><i class="bi bi-person-badge me-1"></i>My profile</a>
+            {% elseif is_granted('ROLE_COMPANY') %}
+                <a class="btn btn-light" href="{{ path('offer_new') }}"><i class="bi bi-plus-lg me-1"></i>Publish an offer</a>
+                <a class="btn btn-outline-light" href="{{ path('offer_manage') }}"><i class="bi bi-kanban me-1"></i>Manage offers</a>
+            {% elseif is_granted('ROLE_SUPERVISOR') %}
+                <a class="btn btn-light" href="{{ path('app_supervisor_agreements') }}"><i class="bi bi-file-earmark-text me-1"></i>Review agreements</a>
+            {% elseif is_granted('ROLE_ADMIN') %}
+                <a class="btn btn-light" href="{{ path('app_admin_dashboard') }}"><i class="bi bi-speedometer2 me-1"></i>Open administration</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="card-soft p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Your workspace</h2>
+            <p class="meta mb-4">Choose a task to continue where you left off.</p>
+            <div class="row g-3">
+                {% if is_granted('ROLE_STUDENT') %}
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('application_mine') }}"><span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-send-check"></i></span><span><strong class="d-block">My applications</strong><span class="meta">Track your internship applications</span></span></a></div>
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('app_student_agreements') }}"><span class="stat-icon bg-success-subtle text-success"><i class="bi bi-file-earmark-text"></i></span><span><strong class="d-block">My agreements</strong><span class="meta">Review and sign agreements</span></span></a></div>
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('app_student_evaluations') }}"><span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-clipboard-check"></i></span><span><strong class="d-block">My evaluations</strong><span class="meta">View internship evaluations</span></span></a></div>
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('notification_index') }}"><span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-bell"></i></span><span><strong class="d-block">Notifications</strong><span class="meta">See your latest updates</span></span></a></div>
+                {% elseif is_granted('ROLE_COMPANY') %}
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('company_mine') }}"><span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-building"></i></span><span><strong class="d-block">My company</strong><span class="meta">Manage your company information</span></span></a></div>
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('offer_manage') }}"><span class="stat-icon bg-success-subtle text-success"><i class="bi bi-kanban"></i></span><span><strong class="d-block">My offers</strong><span class="meta">Manage internship offers</span></span></a></div>
+                {% elseif is_granted('ROLE_SUPERVISOR') %}
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('app_supervisor_agreements') }}"><span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-file-earmark-check"></i></span><span><strong class="d-block">Agreement review</strong><span class="meta">Follow student agreements</span></span></a></div>
+                {% elseif is_granted('ROLE_ADMIN') %}
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('app_admin_users') }}"><span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></span><span><strong class="d-block">User management</strong><span class="meta">Manage platform accounts</span></span></a></div>
+                    <div class="col-md-6"><a class="card-soft d-flex align-items-center gap-3 p-3 h-100 text-decoration-none text-body" href="{{ path('app_admin_activity') }}"><span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-clock-history"></i></span><span><strong class="d-block">Activity log</strong><span class="meta">Review platform activity</span></span></a></div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card-soft p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Explore StageHub</h2>
+            <p class="meta">Find the tools available to your account.</p>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_index') }}"><i class="bi bi-compass me-2"></i>Browse internship catalog</a>
+                {% if is_granted('ROLE_STUDENT') %}
+                    <a class="btn btn-outline-primary text-start" href="{{ path('student_profile') }}"><i class="bi bi-person-badge me-2"></i>Update my profile</a>
+                {% endif %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a class="btn btn-outline-primary text-start" href="{{ path('app_admin_dashboard') }}"><i class="bi bi-shield-lock me-2"></i>Administration</a>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

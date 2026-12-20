@@ -1,0 +1,560 @@
+/* ============================================================
+   StageHub theme: light and dark, glass effect, custom scrollbars
+   Bootstrap switches its own components with data-bs-theme on <html>.
+   ============================================================ */
+
+/* ---------- Custom scrollbars (both themes) ---------- */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #7b5cf0 transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #8b6cff 0%, #4f35d6 100%);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #a78bfa 0%, #6d4ff0 100%);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* ---------- Sidebar spacing ---------- */
+
+.sidebar .nav {
+    gap: 0.35rem;
+}
+
+.sidebar .nav-link {
+    padding: 0.7rem 0.9rem;
+    margin: 0;
+}
+
+.sidebar .nav-label {
+    padding: 1.5rem 0.9rem 0.6rem;
+}
+
+/* ---------- File pickers (every file input, both themes) ---------- */
+
+input[type="file"]::file-selector-button {
+    background: linear-gradient(135deg, #8b6cff 0%, #5b3fe0 100%);
+    color: #ffffff;
+    border: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px 0 0 10px;
+    margin: -0.6rem 0.9rem -0.6rem -0.9rem;
+    padding: 0.6rem 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="file"]:hover::file-selector-button,
+input[type="file"]::file-selector-button:hover {
+    background: linear-gradient(135deg, #a78bfa 0%, #6d4ff0 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+input[type="file"]:hover {
+    border-color: rgba(124, 92, 240, 0.55);
+}
+
+/* ---------- Skills: uppercase, clean pills, delete button ---------- */
+
+/* The skill field shows uppercase while you type */
+input[list="skill-list"] {
+    text-transform: uppercase;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.25rem 0.45rem 0.25rem 0;
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    background: rgba(124, 92, 240, 0.12);
+    border: 1px solid rgba(124, 92, 240, 0.30);
+    color: #4c3aa8;
+}
+
+/* Skill pill with the × delete button */
+.skill-chip {
+    padding-right: 0.3rem;
+}
+
+.skill-chip-remove {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-left: 0.15rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #dc2626;
+    line-height: 1;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.skill-chip-remove:hover {
+    background: rgba(239, 68, 68, 0.16);
+    color: #b91c1c;
+}
+
+/* ---------- PDF catalog badge on offer cards ---------- */
+
+.offer-card .badge.bg-danger-subtle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    padding: 0.5em 0.95em;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #b91c1c !important;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+/* ---------- Dark theme: glass ---------- */
+
+:root[data-bs-theme="dark"] {
+    --sh-bg: #0b0e1c;
+    --sh-card: rgba(255, 255, 255, 0.07);
+    --sh-glass-border: rgba(255, 255, 255, 0.12);
+    --sh-text: #eef0fb;
+    --sh-muted: #9ca3c4;
+    --sh-border: rgba(255, 255, 255, 0.10);
+    --sh-primary-soft: rgba(124, 92, 240, 0.22);
+    --sh-accent: #a78bfa;
+    --bs-body-bg: #0b0e1c;
+    --bs-body-color: #eef0fb;
+    --bs-border-color: rgba(255, 255, 255, 0.12);
+    --bs-secondary-color: #9ca3c4;
+}
+
+[data-bs-theme="dark"] body {
+    color: var(--sh-text);
+    background:
+        radial-gradient(circle at 12% 8%, rgba(124, 92, 240, 0.45), transparent 38%),
+        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.30), transparent 34%),
+        radial-gradient(circle at 60% 92%, rgba(236, 72, 153, 0.22), transparent 40%),
+        linear-gradient(160deg, #0b0e1c 0%, #111633 55%, #0b0e1c 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* Sidebar as a floating glass panel */
+[data-bs-theme="dark"] .sidebar {
+    background: rgba(18, 22, 44, 0.55);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border-right: 1px solid var(--sh-glass-border);
+    box-shadow: 8px 0 40px rgba(0, 0, 0, 0.35);
+}
+
+[data-bs-theme="dark"] .brand {
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .nav-label {
+    color: #7d84a6;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link {
+    color: #aab1d1;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .sidebar .nav-link.active {
+    background: linear-gradient(90deg, rgba(124, 92, 240, 0.35), rgba(124, 92, 240, 0.12));
+    color: #fff;
+    box-shadow: inset 3px 0 0 #a78bfa;
+}
+
+/* Every card (custom and Bootstrap) becomes glass */
+[data-bs-theme="dark"] .card-soft,
+[data-bs-theme="dark"] .card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid var(--sh-glass-border) !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: var(--sh-text);
+}
+
+[data-bs-theme="dark"] .offer-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 50px rgba(124, 92, 240, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+[data-bs-theme="dark"] .offer-card .badge.bg-danger-subtle {
+    background: rgba(239, 68, 68, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fecaca !important;
+}
+
+/* Hero banner stays vivid, with a glass sheen on top */
+[data-bs-theme="dark"] .hero {
+    background: linear-gradient(135deg, rgba(124, 92, 240, 0.95) 0%, rgba(99, 102, 241, 0.85) 55%, rgba(168, 85, 247, 0.85) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 60px rgba(79, 53, 214, 0.35);
+}
+
+[data-bs-theme="dark"] .stat-icon {
+    backdrop-filter: blur(6px);
+}
+
+/* Muted text: readable on glass */
+[data-bs-theme="dark"] .text-muted,
+[data-bs-theme="dark"] .text-secondary,
+[data-bs-theme="dark"] .meta,
+[data-bs-theme="dark"] .page-subtitle,
+[data-bs-theme="dark"] .stat-label {
+    color: #a3aacb !important;
+}
+
+[data-bs-theme="dark"] .text-dark,
+[data-bs-theme="dark"] .text-body {
+    color: var(--sh-text) !important;
+}
+
+[data-bs-theme="dark"] .chip {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e4e7fb;
+    backdrop-filter: blur(6px);
+}
+
+[data-bs-theme="dark"] .skill-chip-remove {
+    color: #fca5a5;
+}
+
+[data-bs-theme="dark"] .skill-chip-remove:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .avatar {
+    background: linear-gradient(135deg, rgba(124, 92, 240, 0.45), rgba(56, 189, 248, 0.25));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Inputs as frosted fields */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select,
+[data-bs-theme="dark"] .input-group-text {
+    background-color: rgba(8, 11, 26, 0.55);
+    color: var(--sh-text);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+}
+
+[data-bs-theme="dark"] .form-control:hover {
+    border-color: rgba(167, 139, 250, 0.45);
+}
+
+/* Icon boxes next to inputs (they use bg-white in the templates) */
+[data-bs-theme="dark"] .input-group-text.bg-white,
+[data-bs-theme="dark"] .bg-white {
+    background-color: rgba(8, 11, 26, 0.55) !important;
+    color: #c7cdea;
+}
+
+/* Search box: one glow around the whole group, not only the input */
+[data-bs-theme="dark"] .input-group {
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+[data-bs-theme="dark"] .input-group:focus-within {
+    box-shadow: 0 0 0 0.25rem rgba(124, 92, 240, 0.28);
+}
+
+[data-bs-theme="dark"] .input-group .form-control:focus,
+[data-bs-theme="dark"] .input-group .form-select:focus {
+    box-shadow: none;
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background-color: rgba(8, 11, 26, 0.75);
+    border-color: #a78bfa;
+    color: #fff;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: #8d95bb;
+    opacity: 1;
+}
+
+[data-bs-theme="dark"] .form-label,
+[data-bs-theme="dark"] .form-check-label {
+    color: #dfe3f7;
+}
+
+[data-bs-theme="dark"] .form-text {
+    color: #a3aacb;
+}
+
+[data-bs-theme="dark"] .form-select option {
+    background: #161b33;
+    color: #eef0fb;
+}
+
+/* Buttons: outline variants */
+[data-bs-theme="dark"] .btn-outline-secondary,
+[data-bs-theme="dark"] .btn-outline-light,
+[data-bs-theme="dark"] .btn-outline-dark {
+    --bs-btn-color: #e6e9fb;
+    --bs-btn-border-color: rgba(255, 255, 255, 0.22);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: rgba(255, 255, 255, 0.14);
+    --bs-btn-hover-border-color: rgba(255, 255, 255, 0.35);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: rgba(124, 92, 240, 0.45);
+    --bs-btn-active-border-color: #a78bfa;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+}
+
+/* Primary outline buttons (Quick links, Browse offers). app.css sets their colour directly, so use !important. */
+[data-bs-theme="dark"] .btn-outline-primary {
+    color: #ddd6fe !important;
+    border-color: rgba(167, 139, 250, 0.6) !important;
+    background: rgba(124, 92, 240, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+[data-bs-theme="dark"] .btn-outline-primary:hover {
+    color: #ffffff !important;
+    background: rgba(124, 92, 240, 0.55) !important;
+    border-color: #a78bfa !important;
+}
+
+[data-bs-theme="dark"] .btn-light {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(8px);
+}
+
+[data-bs-theme="dark"] .btn-light:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .btn-primary {
+    background: linear-gradient(135deg, #8b6cff, #5b3fe0);
+    border: 0;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(124, 92, 240, 0.35);
+}
+
+[data-bs-theme="dark"] .btn-primary:hover {
+    background: linear-gradient(135deg, #9d82ff, #6a4cf0);
+    color: #ffffff;
+}
+
+/* ---------- Application status filters (My applications) ----------
+   Pills link to ?status=…, so the colour follows the status.
+   Inactive pills get a tinted glass look; the active pill is solid. */
+
+[data-bs-theme="dark"] a.btn[href*="status=pending"].btn-outline-dark {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=accepted"].btn-outline-dark {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.55);
+    color: #bbf7d0;
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=rejected"].btn-outline-dark {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=withdrawn"].btn-outline-dark {
+    background: rgba(148, 163, 184, 0.16);
+    border-color: rgba(203, 213, 225, 0.5);
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=pending"].btn-dark {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.85), rgba(217, 119, 6, 0.75));
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.30);
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=accepted"].btn-dark {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.88), rgba(22, 163, 74, 0.78));
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.30);
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=rejected"].btn-dark {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.90), rgba(220, 38, 38, 0.80));
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+}
+
+[data-bs-theme="dark"] a.btn[href*="status=withdrawn"].btn-dark {
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.85), rgba(100, 116, 139, 0.75));
+    border-color: rgba(255, 255, 255, 0.30);
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(148, 163, 184, 0.25);
+}
+
+/* Status badges in the applications table */
+[data-bs-theme="dark"] .badge.text-bg-warning {
+    background: rgba(245, 158, 11, 0.22) !important;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: #fde68a !important;
+    backdrop-filter: blur(6px);
+}
+
+[data-bs-theme="dark"] .badge.text-bg-success {
+    background: rgba(34, 197, 94, 0.22) !important;
+    border: 1px solid rgba(74, 222, 128, 0.5);
+    color: #bbf7d0 !important;
+    backdrop-filter: blur(6px);
+}
+
+[data-bs-theme="dark"] .badge.text-bg-danger {
+    background: rgba(239, 68, 68, 0.24) !important;
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #fecaca !important;
+    backdrop-filter: blur(6px);
+}
+
+[data-bs-theme="dark"] .badge.text-bg-secondary {
+    background: rgba(148, 163, 184, 0.22) !important;
+    border: 1px solid rgba(203, 213, 225, 0.45);
+    color: #e2e8f0 !important;
+    backdrop-filter: blur(6px);
+}
+
+/* Tables and lists */
+[data-bs-theme="dark"] .table,
+[data-bs-theme="dark"] .table-soft {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--sh-text);
+    --bs-table-border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .table-soft thead th {
+    color: #a3aacb;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+[data-bs-theme="dark"] .border-bottom,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border {
+    border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* Alerts as glass tints */
+[data-bs-theme="dark"] .alert {
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-bs-theme="dark"] .alert-danger {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fecaca;
+}
+
+[data-bs-theme="dark"] .alert-success {
+    background: rgba(34, 197, 94, 0.14);
+    color: #bbf7d0;
+}
+
+[data-bs-theme="dark"] .alert-info {
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+}
+
+/* Pagination */
+[data-bs-theme="dark"] .page-link {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #dfe3f7;
+}
+
+[data-bs-theme="dark"] .page-item.active .page-link {
+    background: linear-gradient(135deg, #8b6cff, #5b3fe0);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+[data-bs-theme="dark"] .empty-state i {
+    color: #5a6289;
+}
+
+/* ---------- Light theme: soft glass to match ---------- */
+
+[data-bs-theme="light"] body,
+:root:not([data-bs-theme]) body {
+    background:
+        radial-gradient(circle at 10% 5%, rgba(124, 92, 240, 0.18), transparent 35%),
+        radial-gradient(circle at 92% 12%, rgba(56, 189, 248, 0.14), transparent 32%),
+        #f3f4fb;
+    background-attachment: fixed;
+}
+
+[data-bs-theme="light"] .sidebar,
+:root:not([data-bs-theme]) .sidebar {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+[data-bs-theme="light"] .card-soft,
+[data-bs-theme="light"] .card,
+:root:not([data-bs-theme]) .card-soft,
+:root:not([data-bs-theme]) .card {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 36px rgba(30, 35, 60, 0.08);
+}
