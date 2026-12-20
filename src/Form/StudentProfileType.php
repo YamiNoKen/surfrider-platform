@@ -47,6 +47,16 @@ class StudentProfileType extends AbstractType
                 'choices' => array_combine(StudentProfile::LEVELS, StudentProfile::LEVELS),
             ])
             ->add('bio', TextareaType::class, ['required' => false, 'attr' => ['rows' => 4]])
+            ->add('linkedin', TextType::class, [
+                'required' => false,
+                'label' => 'LinkedIn profile',
+                'attr' => ['placeholder' => 'https://www.linkedin.com/in/your-profile'],
+            ])
+            ->add('github', TextType::class, [
+                'required' => false,
+                'label' => 'GitHub profile',
+                'attr' => ['placeholder' => 'https://github.com/your-username'],
+            ])
             ->add('photoFile', FileType::class, [
                 'mapped' => false,
                 'required' => false,
