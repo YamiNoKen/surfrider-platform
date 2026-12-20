@@ -1,48 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Create staff account | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>Create staff account</h1>
-        <p><a href="{{ path('app_admin_users') }}">Back to users</a></p>
-        {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
-        <form method="post">
-            <input type="hidden" name="_token" value="{{ csrf_token('admin_create_user') }}">
-
-            <label for="account_type">Account type</label>
-            <select id="account_type" name="account_type" required>
-                <option value="">Choose a type</option>
-                <option value="supervisor">Academic supervisor</option>
-                <option value="company_representative">Company representative</option>
-                <option value="administrator">Administrator</option>
-            </select>
-
-            <label for="company_id">Company (required for company representatives)</label>
-            <select id="company_id" name="company_id">
-                <option value="">Choose a company</option>
-                {% for company in companies %}
-                    <option value="{{ company.id }}">{{ company.name }}</option>
-                {% endfor %}
-            </select>
-
-            <label for="firstName">First name</label>
-            <input id="firstName" name="firstName" required>
-
-            <label for="lastName">Last name</label>
-            <input id="lastName" name="lastName" required>
-
-            <label for="email">Email</label>
-            <input id="email" type="email" name="email" required>
-
-            <label for="password">Temporary password (at least 8 characters)</label>
-            <input id="password" type="password" name="password" minlength="8" required>
-
-            <button type="submit">Create account</button>
-        </form>
-    </main>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block title %}Create staff account{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">Create staff account</h1><p class="page-subtitle">Provision an administrator, academic supervisor or company representative.</p></div>
+<div class="card-soft p-4 p-lg-5" style="max-width: 850px">
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('admin_create_user') }}">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="account_type">Account type</label><select class="form-select" id="account_type" name="account_type" required><option value="">Choose a type</option><option value="supervisor">Academic supervisor</option><option value="company_representative">Company representative</option><option value="administrator">Administrator</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="company_id">Company (company representative only)</label><select class="form-select" id="company_id" name="company_id"><option value="">Choose a company</option>{% for company in companies %}<option value="{{ company.id }}">{{ company.name }}</option>{% endfor %}</select></div>
+            <div class="col-md-6"><label class="form-label" for="firstName">First name</label><input class="form-control" id="firstName" name="firstName" autocomplete="given-name" required></div>
+            <div class="col-md-6"><label class="form-label" for="lastName">Last name</label><input class="form-control" id="lastName" name="lastName" autocomplete="family-name" required></div>
+            <div class="col-12"><label class="form-label" for="email">Email address</label><input class="form-control" id="email" type="email" name="email" autocomplete="email" required></div>
+            <div class="col-12"><label class="form-label" for="password">Temporary password (minimum 8 characters)</label><input class="form-control" id="password" type="password" name="password" minlength="8" autocomplete="new-password" required></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4"><a class="btn btn-outline-secondary" href="{{ path('app_admin_users') }}">Cancel</a><button class="btn btn-primary" type="submit">Create account</button></div>
+    </form>
+</div>
+{% endblock %}
