@@ -40,6 +40,13 @@ class ApplicationStatusTest extends TestCase
         self::assertFalse($application->canReapply());
     }
 
+    public function testAcceptedApplicationCannotBeWithdrawn(): void
+    {
+        $application = (new Application())->setStatus(Application::STATUS_ACCEPTED);
+
+        self::assertFalse($application->canBeWithdrawn());
+    }
+
     public function testWithdrawnApplicationCannotBeAccepted(): void
     {
         $application = (new Application())->setStatus(Application::STATUS_WITHDRAWN);
