@@ -75,6 +75,9 @@ class UserManagementService
         if ($email === '' || $firstName === '' || $lastName === '' || strlen($plainPassword) < 8) {
             throw new \InvalidArgumentException('A valid email, first name, last name, and password of at least 8 characters are required.');
         }
+        if (strlen($email) > 180 || strlen($firstName) > 100 || strlen($lastName) > 100) {
+            throw new \\InvalidArgumentException('Email and name fields exceed their maximum allowed length.');
+        }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('A valid email address is required.');
         }
