@@ -30,8 +30,8 @@ class UserRegistrationService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('A valid email address is required.');
         }
-        if (strlen($plainPassword) < 8) {
-            throw new \InvalidArgumentException('The password must contain at least 8 characters.');
+        if (strlen($plainPassword) < 12) {
+            throw new \InvalidArgumentException('The password must contain at least 12 characters.');
         }
         if ($this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]) !== null) {
             throw new \DomainException('An account already exists with this email address.');

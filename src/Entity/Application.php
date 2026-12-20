@@ -15,25 +15,22 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['studentProfile', 'internshipOffer'], message: 'You have already applied to this offer.', errorPath: 'internshipOffer')]
 class Application
 {
-    public const STATUS_SUBMITTED = 'submitted';
-    /** Legacy alias retained for existing workflow code. */
-    public const STATUS_PENDING = self::STATUS_SUBMITTED;
-    public const STATUS_SHORTLISTED = 'shortlisted';
+    public const STATUS_PENDING = 'pending';
+    /** Compatibility alias used by the agreements module. */
+    public const STATUS_SUBMITTED = self::STATUS_PENDING;
     public const STATUS_ACCEPTED = 'accepted';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_WITHDRAWN = 'withdrawn';
 
     public const STATUSES = [
-        self::STATUS_SUBMITTED,
-        self::STATUS_SHORTLISTED,
+        self::STATUS_PENDING,
         self::STATUS_ACCEPTED,
         self::STATUS_REJECTED,
         self::STATUS_WITHDRAWN,
     ];
 
     public const TRANSITIONS = [
-        self::STATUS_SUBMITTED => [self::STATUS_SHORTLISTED, self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
-        self::STATUS_SHORTLISTED => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
+        self::STATUS_PENDING => [self::STATUS_ACCEPTED, self::STATUS_REJECTED, self::STATUS_WITHDRAWN],
         self::STATUS_ACCEPTED => [self::STATUS_WITHDRAWN],
         self::STATUS_REJECTED => [],
         self::STATUS_WITHDRAWN => [],
@@ -44,19 +41,19 @@ class Application
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'applications', targetEntity: StudentProfile::class)]
+    #[ORM\ManyToOne(inversedBy: 'applications')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull]
     private ?StudentProfile $studentProfile = null;
 
-    #[ORM\ManyToOne(targetEntity: InternshipOffer::class)]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Assert\NotNull]
     private ?InternshipOffer $internshipOffer = null;
 
     #[ORM\Column(length: 20)]
     #[Assert\Choice(choices: self::STATUSES)]
-    private string $status = self::STATUS_SUBMITTED;
+    private string $status = self::STATUS_PENDING;
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Assert\Length(max: 2000)]
@@ -65,9 +62,8 @@ class Application
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $cvPath = null;
 
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'A motivation letter is required to submit an application.')]
-    private ?string $letterPath = null;
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $coverLetterPath = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -86,10 +82,7 @@ class Application
     }
 
     #[ORM\PreUpdate]
-    public function onUpdate(): void
-    {
-        $this->updatedAt = new \DateTimeImmutable();
-    }
+    public function onUpdate(): void { $this->updatedAt = new \DateTimeImmutable(); }
 
     public function getId(): ?int { return $this->id; }
     public function getStudentProfile(): ?StudentProfile { return $this->studentProfile; }
@@ -111,24 +104,39 @@ class Application
     public function setMessage(?string $message): static { $this->message = $message; return $this; }
     public function getCvPath(): ?string { return $this->cvPath; }
     public function setCvPath(?string $cvPath): static { $this->cvPath = $cvPath; return $this; }
-    public function getLetterPath(): ?string { return $this->letterPath; }
-    public function setLetterPath(?string $letterPath): static { $this->letterPath = $letterPath; return $this; }
-    /** Backward-compatible accessor names used by the teammate's upload form. */
-    public function getCoverLetterPath(): ?string { return $this->letterPath; }
-    public function setCoverLetterPath(?string $path): static { $this->letterPath = $path; return $this; }
+    public function getCoverLetterPath(): ?string { return $this->coverLetterPath; }
+    public function setCoverLetterPath(?string $coverLetterPath): static { $this->coverLetterPath = $coverLetterPath; return $this; }
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function getSubmittedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+
     public function getInternshipAgreement(): ?InternshipAgreement { return $this->internshipAgreement; }
-    public function setInternshipAgreement(?InternshipAgreement $agreement): static { $this->internshipAgreement = $agreement; return $this; }
+    public function setInternshipAgreement(?InternshipAgreement $agreement): static
+    {
+        $this->internshipAgreement = $agreement;
+        if ($agreement !== null && $agreement->getApplication() !== $this) {
+            $agreement->setApplication($this);
+        }
+        return $this;
+    }
 
     public function canTransitionTo(string $newStatus): bool
     {
         return in_array($newStatus, self::TRANSITIONS[$this->status] ?? [], true);
     }
 
-    public function canBeWithdrawn(): bool
+    public function canBeWithdrawn(): bool { return $this->canTransitionTo(self::STATUS_WITHDRAWN); }
+    public function canReapply(): bool { return $this->status === self::STATUS_REJECTED; }
+
+    public function reapply(?string $message, ?string $cvPath, ?string $coverLetterPath): static
     {
-        return $this->canTransitionTo(self::STATUS_WITHDRAWN);
+        if (!$this->canReapply()) {
+            throw new \DomainException('Only a rejected application can be sent again.');
+        }
+        $this->status = self::STATUS_PENDING;
+        $this->message = $message;
+        $this->cvPath = $cvPath;
+        $this->coverLetterPath = $coverLetterPath;
+        return $this;
     }
 }

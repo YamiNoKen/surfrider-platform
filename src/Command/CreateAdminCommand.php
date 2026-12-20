@@ -31,10 +31,10 @@ class CreateAdminCommand extends Command
         $email = strtolower(trim((string) $io->ask('Administrator email')));
         $firstName = trim((string) $io->ask('First name'));
         $lastName = trim((string) $io->ask('Last name'));
-        $password = (string) $io->askHidden('Password (at least 8 characters)');
+        $password = (string) $io->askHidden('Password (at least 12 characters)');
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $firstName === '' || $lastName === '' || strlen($password) < 8) {
-            $io->error('Enter a valid email, both names, and a password of at least 8 characters.');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $firstName === '' || $lastName === '' || strlen($password) < 12) {
+            $io->error('Enter a valid email, both names, and a password of at least 12 characters.');
             return Command::FAILURE;
         }
 

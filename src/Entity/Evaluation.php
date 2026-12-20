@@ -7,7 +7,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EvaluationRepository::class)]
-#[ORM\Table(name: 'evaluation', uniqueConstraints: [new ORM\UniqueConstraint(name: 'UNIQ_EVALUATION_AGREEMENT_TYPE', columns: ['internship_agreement_id', 'type'])])]
+#[ORM\Table(name: 'evaluation')]
+#[ORM\UniqueConstraint(name: 'UNIQ_EVALUATION_AGREEMENT_TYPE', columns: ['internship_agreement_id', 'type'])]
 #[ORM\HasLifecycleCallbacks]
 class Evaluation
 {

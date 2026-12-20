@@ -1,40 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Student registration | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>Create your student account</h1>
-        {% for message in app.flashes('error') %}
-            <p role="alert">{{ message }}</p>
-        {% endfor %}
-        {% for message in app.flashes('success') %}
-            <p role="status">{{ message }}</p>
-        {% endfor %}
-        <form method="post">
-            <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+{% extends 'base.html.twig' %}
 
-            <label for="firstName">First name</label>
-            <input id="firstName" name="firstName" autocomplete="given-name" required>
+{% block title %}Student registration{% endblock %}
 
-            <label for="lastName">Last name</label>
-            <input id="lastName" name="lastName" autocomplete="family-name" required>
-
-            <label for="email">Institutional email</label>
-            <input id="email" type="email" name="email" autocomplete="email" required>
-
-            <label for="password">Password (at least 8 characters)</label>
-            <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
-
-            <label for="password_confirmation">Confirm password</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" minlength="8" autocomplete="new-password" required>
-
-            <button type="submit">Create account</button>
-        </form>
-        <p><a href="{{ path('app_login') }}">Already registered? Sign in</a></p>
-    </main>
-</body>
-</html>
+{% block body %}
+<div class="row justify-content-center py-3 py-lg-4">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card-soft p-4 p-md-5">
+            <div class="mb-4">
+                <span class="badge rounded-pill text-bg-primary mb-3">Student account</span>
+                <h1 class="h3 fw-bold mb-2">Create your StageHub account</h1>
+                <p class="meta mb-0">Register to explore internship offers and manage your applications.</p>
+            </div>
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="firstName">First name</label>
+                        <input class="form-control" id="firstName" name="firstName" autocomplete="given-name" placeholder="First name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="lastName">Last name</label>
+                        <input class="form-control" id="lastName" name="lastName" autocomplete="family-name" placeholder="Last name" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Institutional email</label>
+                        <input class="form-control" id="email" type="email" name="email" autocomplete="email" placeholder="name@tek-up.tn" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password</label>
+                        <input class="form-control" id="password" type="password" name="password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password_confirmation">Confirm password</label>
+                        <input class="form-control" id="password_confirmation" type="password" name="password_confirmation" minlength="12" autocomplete="new-password" placeholder="Repeat your password" required>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 py-2 mt-4" type="submit">Create student account <i class="bi bi-arrow-right ms-1"></i></button>
+            </form>
+            <p class="text-center meta mt-4 mb-0">Already registered? <a class="fw-semibold text-decoration-none" href="{{ path('app_login') }}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

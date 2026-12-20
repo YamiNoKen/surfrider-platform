@@ -1,24 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign internship agreement | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>Sign internship agreement</h1>
-        <p>Agreement #{{ agreement.id }} — status: {{ agreement.status }}</p>
-        {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
-        {% if agreement.filePath %}
-            <p><a href="{{ path('app_student_agreement_download', {id: agreement.id}) }}">Download agreement PDF</a></p>
-        {% endif %}
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
-            <label for="signed_agreement">Upload the signed agreement (PDF, maximum 10 MB)</label>
-            <input id="signed_agreement" type="file" name="signed_agreement" accept="application/pdf,.pdf" required>
-            <button type="submit">Upload signed agreement</button>
-        </form>
-    </main>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block title %}Sign internship agreement{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">Sign internship agreement</h1><p class="page-subtitle">Agreement #{{ agreement.id }} · {{ agreement.application.internshipOffer.title }}</p></div>
+<div class="card-soft p-4 p-lg-5" style="max-width: 760px">
+    <div class="d-flex justify-content-between align-items-center mb-4"><span class="meta">Current status</span><span class="badge text-bg-warning">{{ agreement.status|capitalize }}</span></div>
+    {% if agreement.filePath %}<p><a href="{{ path('app_student_agreement_download', {id: agreement.id}) }}"><i class="bi bi-file-earmark-pdf"></i> Download the generated agreement</a></p>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+        <div class="mb-3"><label class="form-label" for="signed_agreement">Signed agreement (PDF, maximum 10 MB)</label><input class="form-control" id="signed_agreement" type="file" name="signed_agreement" accept="application/pdf,.pdf" required></div>
+        <div class="d-flex justify-content-end gap-2"><a class="btn btn-outline-secondary" href="{{ path('app_student_agreements') }}">Cancel</a><button class="btn btn-primary" type="submit">Upload signed copy</button></div>
+    </form>
+</div>
+{% endblock %}

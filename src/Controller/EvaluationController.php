@@ -105,6 +105,10 @@ class EvaluationController extends AbstractController
         if (!$agreement instanceof InternshipAgreement || !$author instanceof AcademicSupervisor) {
             throw $this->createNotFoundException();
         }
+        if ($agreement->getStatus() !== InternshipAgreement::STATUS_SIGNED
+            || $agreement->getSupervisor()?->getId() !== $author->getId()) {
+            throw $this->createAccessDeniedException();
+        }
 
         return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_ACADEMIC, $evaluations, $storage, $entityManager, $csrf);
     }
@@ -125,6 +129,12 @@ class EvaluationController extends AbstractController
         if (!$agreement instanceof InternshipAgreement || !$author instanceof CompanyRepresentative) {
             throw $this->createNotFoundException();
         }
+        $agreementCompany = $agreement->getApplication()?->getInternshipOffer()?->getCompany();
+        if ($agreement->getStatus() !== InternshipAgreement::STATUS_SIGNED
+            || $agreementCompany?->getId() === null
+            || $author->getCompany()?->getId() !== $agreementCompany->getId()) {
+            throw $this->createAccessDeniedException();
+        }
 
         return $this->submitForAgreement($request, $agreement, $author, Evaluation::TYPE_COMPANY, $evaluations, $storage, $entityManager, $csrf);
     }
@@ -144,6 +154,9 @@ class EvaluationController extends AbstractController
         $author = $this->getUser();
         if (!$evaluation instanceof Evaluation || !$author instanceof User) {
             throw $this->createNotFoundException();
+        }
+        if ($evaluation->getAuthor()?->getId() === null || $evaluation->getAuthor()?->getId() !== $author->getId()) {
+            throw $this->createAccessDeniedException();
         }
 
         if ($request->isMethod('POST')) {

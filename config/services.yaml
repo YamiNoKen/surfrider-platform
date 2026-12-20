@@ -1,3 +1,6 @@
+parameters:
+    upload_dir: '%env(resolve:UPLOAD_DIR)%'
+
 services:
     _defaults:
         autowire: true
@@ -6,6 +9,5 @@ services:
     App\:
         resource: '../src/'
         exclude:
-            - '../src/DependencyInjection/'
-            - '../src/Entity/'
             - '../src/Kernel.php'
+            - '../src/Entity/'

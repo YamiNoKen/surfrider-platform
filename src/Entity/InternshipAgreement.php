@@ -68,7 +68,14 @@ class InternshipAgreement
     public function getSupervisor(): ?AcademicSupervisor { return $this->supervisor; }
     public function setSupervisor(?AcademicSupervisor $supervisor): static { $this->supervisor = $supervisor; return $this; }
     public function getApplication(): ?Application { return $this->application; }
-    public function setApplication(?Application $application): static { $this->application = $application; return $this; }
+    public function setApplication(?Application $application): static
+    {
+        $this->application = $application;
+        if ($application !== null && $application->getInternshipAgreement() !== $this) {
+            $application->setInternshipAgreement($this);
+        }
+        return $this;
+    }
     /** @return Collection<int, Evaluation> */
     public function getEvaluations(): Collection { return $this->evaluations; }
     public function addEvaluation(Evaluation $evaluation): static

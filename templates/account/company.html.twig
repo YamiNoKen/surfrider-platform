@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My account{% endblock %}
+
+{% block body %}
+<div class="mb-4">
+    <h1 class="page-title">My account</h1>
+    <p class="page-subtitle">Your personal details as the representative of {{ company.name }}.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-soft p-4 p-lg-5">
+            <div class="d-flex align-items-center gap-4 mb-4 pb-4 border-bottom">
+                <div class="avatar lg">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold fs-5">Your name</div>
+                    <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2 mt-1">
+                        <i class="bi bi-building me-1"></i> {{ company.name }} representative
+                    </span>
+                </div>
+            </div>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4 meta py-2">Full name</dt>
+                <dd class="col-sm-8 fw-semibold py-2 border-bottom meta">Shown from your account after login</dd>
+
+                <dt class="col-sm-4 meta py-2">Email</dt>
+                <dd class="col-sm-8 fw-semibold py-2 border-bottom meta">Shown from your account after login</dd>
+
+                <dt class="col-sm-4 meta py-2">Location</dt>
+                <dd class="col-sm-8 fw-semibold py-2 border-bottom meta">Shown from your account after login</dd>
+
+                <dt class="col-sm-4 meta py-2">Personal page</dt>
+                <dd class="col-sm-8 fw-semibold py-2 border-bottom meta">LinkedIn or portfolio link, once added</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-soft p-4">
+            <h5 class="fw-bold mb-3">What you can do</h5>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-primary text-start" href="{{ path('company_edit', {id: company.id}) }}">
+                    <i class="bi bi-building-gear me-2"></i> Manage the company profile and logo
+                </a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_manage') }}">
+                    <i class="bi bi-send me-2"></i> Publish and close offers
+                </a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_manage') }}">
+                    <i class="bi bi-inbox me-2"></i> Review applications per offer
+                </a>
+                <a class="btn btn-outline-primary text-start" href="{{ path('offer_manage') }}">
+                    <i class="bi bi-bar-chart me-2"></i> See how many students applied to each offer
+                </a>
+            </div>
+            <p class="meta small mt-3 mb-0">
+                The application counts on this page are live. The full application review screen is the next step.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

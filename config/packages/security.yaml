@@ -3,6 +3,9 @@ security:
         App\Entity\User:
             algorithm: auto
 
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_STUDENT, ROLE_COMPANY, ROLE_SUPERVISOR]
+
     providers:
         app_user_provider:
             entity:
@@ -11,12 +14,15 @@ security:
 
     firewalls:
         dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            pattern: ^/(_(profiler|wdt)|css|images|js|build)/
             security: false
 
         main:
             lazy: true
             provider: app_user_provider
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -29,7 +35,18 @@ security:
                 csrf_token_id: logout
 
     access_control:
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_ADMIN }
         - { path: ^/supervisor, roles: ROLE_SUPERVISOR }
-        - { path: ^/company, roles: ROLE_COMPANY }
+        - { path: ^/companies/?$, roles: ROLE_COMPANY }
+        - { path: ^/companies/(mine|new|[0-9]+/(edit|delete))$, roles: ROLE_COMPANY }
+        - { path: ^/company/, roles: ROLE_COMPANY }
+        - { path: ^/offers/(manage|new|[0-9]+/(edit|delete|publish|close)), roles: ROLE_COMPANY }
+        - { path: ^/offers/[0-9]+/apply$, roles: ROLE_STUDENT }
         - { path: ^/student, roles: ROLE_STUDENT }
+        - { path: ^/my-applications, roles: ROLE_STUDENT }
+        - { path: ^/applications, roles: ROLE_STUDENT }
+        - { path: ^/notifications, roles: ROLE_USER }
+        - { path: ^/evaluations, roles: ROLE_USER }
+        - { path: ^/, roles: ROLE_USER }

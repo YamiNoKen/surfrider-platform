@@ -46,5 +46,22 @@ class Skill
     /** @return Collection<int, StudentProfile> */
     public function getStudentProfiles(): Collection { return $this->studentProfiles; }
 
+    public function addStudentProfile(StudentProfile $profile): static
+    {
+        if (!$this->studentProfiles->contains($profile)) {
+            $this->studentProfiles->add($profile);
+            $profile->addSkill($this);
+        }
+        return $this;
+    }
+
+    public function removeStudentProfile(StudentProfile $profile): static
+    {
+        if ($this->studentProfiles->removeElement($profile)) {
+            $profile->removeSkill($this);
+        }
+        return $this;
+    }
+
     public function __toString(): string { return (string) $this->name; }
 }
