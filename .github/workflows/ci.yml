@@ -70,9 +70,16 @@ jobs:
       - name: Create test database
         run: php bin/console doctrine:database:create --if-not-exists
 
-      - name: Run database migrations and validate mapping
+      - name: Apply legacy schema migrations
+        run: php bin/console doctrine:migrations:migrate 'DoctrineMigrations\Version20261217150311' --no-interaction
+
+      - name: Seed representative legacy data
+        run: php tests/Support/seed-legacy-data.php
+
+      - name: Run account migration and validate mapping
         run: |
           php bin/console doctrine:migrations:migrate --no-interaction
+          php tests/Support/verify-legacy-data.php
           php bin/console doctrine:schema:update --dump-sql
           php bin/console doctrine:schema:validate
 
