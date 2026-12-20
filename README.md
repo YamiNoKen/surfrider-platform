@@ -17,6 +17,7 @@ Internship paperwork (agreements, applications, evaluations) is spread across em
 
 - Company representatives manage company profiles and internship offers.
 - Administrators verify partner companies before their offers can be published.
+- Administrators maintain the shared skill catalog used by student profiles and internship offers.
 - Students build profiles, upload CVs and photos, and apply with a motivation letter.
 - Company representatives review applications and shortlist, accept, or reject candidates.
 - Students track application progress and receive notifications at each status change.
