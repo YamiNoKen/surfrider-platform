@@ -1,33 +1,37 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>Sign in to StageHub</h1>
-        {% if error %}
-            <p role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
-        {% endif %}
-        {% for message in app.flashes('success') %}
-            <p role="status">{{ message }}</p>
-        {% endfor %}
-        {% for message in app.flashes('error') %}
-            <p role="alert">{{ message }}</p>
-        {% endfor %}
-        <form method="post">
-            <label for="username">Email</label>
-            <input id="username" type="email" name="_username" value="{{ last_username }}" autocomplete="email" required autofocus>
+{% extends 'base.html.twig' %}
 
-            <label for="password">Password</label>
-            <input id="password" type="password" name="_password" autocomplete="current-password" required>
+{% block title %}Sign in{% endblock %}
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <button type="submit">Sign in</button>
-        </form>
-        <p><a href="{{ path('app_register') }}">Create a student account</a></p>
-    </main>
-</body>
-</html>
+{% block body %}
+<div class="row justify-content-center align-items-center py-4 py-lg-5">
+    <div class="col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card-soft p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="brand-mark mx-auto mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                <h1 class="h3 fw-bold mb-2">Welcome to StageHub</h1>
+                <p class="meta mb-0">Sign in to continue to your internship workspace.</p>
+            </div>
+            {% if error %}
+                <div class="alert alert-danger rounded-3" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Email address</label>
+                    <input class="form-control" id="username" type="email" name="_username" value="{{ last_username }}" autocomplete="email" placeholder="name@tek-up.tn" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" id="password" type="password" name="_password" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn btn-primary w-100 py-2 mt-2" type="submit">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+            </form>
+            <div class="text-center mt-4">
+                <span class="meta">New student?</span>
+                <a class="fw-semibold text-decoration-none" href="{{ path('app_register') }}">Create an account</a>
+            </div>
+        </div>
+        <p class="text-center meta small mt-3">Secure access for students, companies, supervisors and administrators.</p>
+    </div>
+</div>
+{% endblock %}
