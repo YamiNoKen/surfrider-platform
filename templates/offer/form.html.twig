@@ -75,7 +75,7 @@
                 {% if offer is defined %}
                     <hr class="my-2">
                     <button type="submit" form="delete-offer-form" class="btn btn-outline-danger"
-                            onclick="return confirm('Delete this offer permanently? Applications and the PDF catalog will be removed.');">
+                            onclick="return confirm('Delete this offer? This is only allowed if no applications have been submitted.');">
                         <i class="bi bi-trash"></i> Delete offer
                     </button>
                 {% endif %}
