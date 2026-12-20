@@ -3,21 +3,19 @@
         {% if student is null %}
             <div>
                 <div class="fw-semibold">Create your student profile to apply</div>
-                <div class="meta small">Your profile and CV are sent with every application.</div>
+                <div class="meta small">Your student details and CV are required before applying.</div>
             </div>
             <a class="btn btn-primary rounded-pill px-4" href="{{ path('student_profile') }}">
                 <i class="bi bi-person-badge"></i> Create profile
             </a>
-
         {% elseif application is null %}
             <div>
                 <div class="fw-semibold">Interested in this internship?</div>
-                <div class="meta small">Send your application with your CV and a short message.</div>
+                <div class="meta small">Apply with your CV and a motivation letter.</div>
             </div>
             <a class="btn btn-primary rounded-pill px-4" href="{{ path('application_apply', {id: offer.id}) }}">
                 <i class="bi bi-send"></i> Apply
             </a>
-
         {% elseif application.canReapply() %}
             <div>
                 <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-2 mb-1">Not retained</span>
@@ -26,11 +24,16 @@
             <a class="btn btn-outline-primary rounded-pill px-4" href="{{ path('application_apply', {id: offer.id}) }}">
                 <i class="bi bi-arrow-repeat"></i> Apply again
             </a>
-
         {% else %}
-            {% set labels = {pending: 'Applied · pending', accepted: 'Accepted', withdrawn: 'Withdrawn'} %}
+            {% set labels = {
+                submitted: 'Application submitted',
+                shortlisted: 'Shortlisted',
+                accepted: 'Accepted',
+                withdrawn: 'Withdrawn'
+            } %}
             {% set tones = {
-                pending: 'bg-warning-subtle text-warning-emphasis',
+                submitted: 'bg-warning-subtle text-warning-emphasis',
+                shortlisted: 'bg-info-subtle text-info-emphasis',
                 accepted: 'bg-success-subtle text-success-emphasis',
                 withdrawn: 'bg-secondary-subtle text-secondary-emphasis'
             } %}
