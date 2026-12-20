@@ -54,7 +54,6 @@
                 <div class="nav-label">Company space</div>
                 <a class="nav-link {{ route starts with 'company_' ? 'active' : '' }}" href="{{ path('company_mine') }}"><i class="bi bi-building"></i> My company</a>
                 <a class="nav-link {{ route starts with 'offer_manage' or route == 'offer_new' ? 'active' : '' }}" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> Manage offers</a>
-                <a class="nav-link {{ route starts with 'app_company_' ? 'active' : '' }}" href="{{ path('company_mine') }}"><i class="bi bi-clipboard-check"></i> Evaluations</a>
             {% endif %}
 
             {% if is_granted('ROLE_SUPERVISOR') %}
