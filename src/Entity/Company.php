@@ -39,13 +39,13 @@ class Company
     #[ORM\Column(options: ['default' => false])]
     private bool $verified = false;
 
-    #[ORM\OneToOne(mappedBy: 'company', targetEntity: CompanyRepresentative::class)]
-    private ?CompanyRepresentative $representative = null;
+    #[ORM\OneToMany(mappedBy: 'company', targetEntity: CompanyRepresentative::class)]
+    private Collection $representatives;
 
     #[ORM\OneToMany(mappedBy: 'company', targetEntity: InternshipOffer::class, orphanRemoval: true)]
     private Collection $offers;
 
-    public function __construct() { $this->offers = new ArrayCollection(); }
+    public function __construct() { $this->offers = new ArrayCollection(); $this->representatives = new ArrayCollection(); }
     public function getId(): ?int { return $this->id; }
     public function getName(): ?string { return $this->name; }
     public function setName(string $name): static { $this->name = $name; return $this; }
@@ -59,12 +59,20 @@ class Company
     public function setLogoPath(?string $logoPath): static { $this->logoPath = $logoPath; return $this; }
     public function isVerified(): bool { return $this->verified; }
     public function setVerified(bool $verified): static { $this->verified = $verified; return $this; }
-    public function getRepresentative(): ?CompanyRepresentative { return $this->representative; }
-    public function setRepresentative(?CompanyRepresentative $representative): static
+    /** @return Collection<int, CompanyRepresentative> */
+    public function getRepresentatives(): Collection { return $this->representatives; }
+    public function addRepresentative(CompanyRepresentative $representative): static
     {
-        $this->representative = $representative;
-        if ($representative !== null && $representative->getCompany() !== $this) {
+        if (!$this->representatives->contains($representative)) {
+            $this->representatives->add($representative);
             $representative->setCompany($this);
+        }
+        return $this;
+    }
+    public function removeRepresentative(CompanyRepresentative $representative): static
+    {
+        if ($this->representatives->removeElement($representative) && $representative->getCompany() === $this) {
+            $representative->setCompany(null);
         }
         return $this;
     }
