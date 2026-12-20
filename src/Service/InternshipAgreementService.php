@@ -34,7 +34,7 @@ class InternshipAgreementService
 
         $application->setInternshipAgreement($agreement);
         $this->entityManager->persist($agreement);
-        $this->activityLog->record($supervisor, 'internship_agreement.generated', 'InternshipAgreement');
+        $this->activityLog->record($supervisor, 'internship_agreement.generated', 'InternshipAgreement', null, ['application_id' => $application->getId()]);
         $student = $application->getStudentProfile()?->getUser();
         if ($student !== null) {
             $this->notifications->notify($student, 'Your internship agreement is ready to download and sign.');
