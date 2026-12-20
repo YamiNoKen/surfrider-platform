@@ -2,8 +2,15 @@
 {% block title %}Administration{% endblock %}
 {% block body %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div><h1 class="page-title">Administration</h1><p class="page-subtitle">Monitor StageHub activity and manage platform accounts.</p></div>
-    <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{{ path('app_admin_users') }}"><i class="bi bi-people"></i> Manage users</a><a class="btn btn-primary" href="{{ path('app_admin_user_create') }}"><i class="bi bi-person-plus"></i> Create staff account</a></div>
+    <div><h1 class="page-title">Administration</h1><p class="page-subtitle">Monitor StageHub activity and manage the platform.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ path('app_admin_companies') }}"><i class="bi bi-building-check"></i> Verify companies</a>
+        <a class="btn btn-outline-primary" href="{{ path('app_admin_users') }}"><i class="bi bi-people"></i> Manage users</a>
+        <a class="btn btn-primary" href="{{ path('app_admin_user_create') }}"><i class="bi bi-person-plus"></i> Create staff account</a>
+    </div>
+</div>
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ path('app_admin_export_report') }}"><i class="bi bi-download"></i> Export statistics (CSV)</a>
 </div>
 <div class="row g-3 mb-4">
     {% for label, value in {'Users': statistics.users, 'Student profiles': statistics.students, 'Companies': statistics.companies, 'Applications': statistics.applications, 'Activity (30 days)': statistics.activity_last_30_days} %}
@@ -18,9 +25,11 @@
         {% for status, total in statistics.applications_by_status %}<div class="d-flex justify-content-between py-2 border-bottom"><span>{{ status|capitalize }}</span><strong>{{ total }}</strong></div>{% endfor %}
         <h5 class="fw-bold mt-4 mb-3">Agreements by status</h5>
         {% for status, total in statistics.agreements_by_status %}<div class="d-flex justify-content-between py-2 border-bottom"><span>{{ status|capitalize }}</span><strong>{{ total }}</strong></div>{% endfor %}
+        <h5 class="fw-bold mt-4 mb-3">Evaluations by type</h5>
+        {% for type, total in statistics.evaluations_by_type %}<div class="d-flex justify-content-between py-2 border-bottom"><span>{{ type|capitalize }}</span><strong>{{ total }}</strong></div>{% endfor %}
     </div></div>
     <div class="col-lg-6"><div class="card-soft p-4 h-100">
-        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Recent activity</h5><a class="small" href="{{ path('app_admin_activity') }}">View all</a></div>
+        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">Recent activity</h5><a class="small" href="{{ path('app_admin_activity') }}">View and filter all</a></div>
         {% for activity in recentActivity %}
             <div class="d-flex justify-content-between gap-3 py-2 border-bottom"><div><div class="fw-semibold">{{ activity.action }}</div><div class="meta small">{{ activity.actor.fullName }}</div></div><div class="meta small text-nowrap">{{ activity.createdAt|date('d M H:i') }}</div></div>
         {% else %}<div class="empty-state">No activity recorded yet.</div>{% endfor %}
