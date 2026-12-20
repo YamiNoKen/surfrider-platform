@@ -10,6 +10,7 @@ use App\Repository\CompanyRepository;
 use App\Repository\UserRepository;
 use App\Service\ActivityLogService;
 use App\Service\AdminStatisticsService;
+use App\Service\NotificationService;
 use App\Service\UserManagementService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -47,7 +48,8 @@ class AdminController extends AbstractController
         Company $company,
         Request $request,
         EntityManagerInterface $entityManager,
-        ActivityLogService $activityLog
+        ActivityLogService $activityLog,
+        NotificationService $notifications
     ): Response {
         if (!$this->isCsrfTokenValid('verify_company_'.$company->getId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid security token.');
@@ -63,6 +65,13 @@ class AdminController extends AbstractController
                 ]);
             }
 
+            foreach ($company->getRepresentatives() as $representative) {
+                $notifications->notify(
+                    $representative,
+                    sprintf('Your company "%s" has been verified. You can now publish internship offers.', $company->getName())
+                );
+            }
+
             $entityManager->flush();
             $this->addFlash('success', sprintf('%s has been verified. Its offers can now be published.', $company->getName()));
         } else {
@@ -73,11 +82,8 @@ class AdminController extends AbstractController
     }
 
     #[Route('/activity', name: 'app_admin_activity', methods: ['GET'])]
-    public function activity(
-        Request $request,
-        ActivityLogRepository $activityLogs,
-        UserRepository $users
-    ): Response {
+    public function activity(Request $request, ActivityLogRepository $activityLogs, UserRepository $users): Response
+    {
         $action = trim((string) $request->query->get('action', ''));
         $actorId = $request->query->getInt('actor');
         $fromText = trim((string) $request->query->get('from', ''));
