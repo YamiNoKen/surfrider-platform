@@ -9,7 +9,7 @@
     <main>
         <h1>Welcome to StageHub, {{ app.user.fullName }}</h1>
         <p>Your account is signed in.</p>
-        <a href="{{ path('app_logout') }}">Sign out</a>
+        <form method="post" action="{{ path('app_logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit">Sign out</button></form>
     </main>
 </body>
 </html>
