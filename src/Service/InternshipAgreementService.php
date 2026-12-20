@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\AcademicSupervisor;
 use App\Entity\Application;
 use App\Entity\InternshipAgreement;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
 class InternshipAgreementService
@@ -33,9 +34,23 @@ class InternshipAgreementService
         return $agreement;
     }
 
-    /** Mark a pending agreement as signed. */
-    public function sign(InternshipAgreement $agreement): void
+    /** Accept the signed agreement uploaded by the student who owns the accepted application. */
+    public function sign(InternshipAgreement $agreement, User $student, string $signedFilePath): void
     {
+        if ($agreement->getStatus() !== InternshipAgreement::STATUS_PENDING) {
+            throw new \DomainException('Only a pending agreement can be signed.');
+        }
+
+        $owner = $agreement->getApplication()?->getStudentProfile()?->getUser();
+        if ($owner === null || $owner->getId() !== $student->getId()) {
+            throw new \DomainException('Only the student who owns this application can upload its signed agreement.');
+        }
+
+        if (trim($signedFilePath) === '') {
+            throw new \InvalidArgumentException('The uploaded signed agreement path cannot be empty.');
+        }
+
+        $agreement->setFilePath($signedFilePath);
         $agreement->sign();
     }
 }
