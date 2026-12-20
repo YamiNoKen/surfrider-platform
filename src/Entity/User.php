@@ -58,6 +58,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'actor', targetEntity: ActivityLog::class, orphanRemoval: true)]
     private Collection $activityLogs;
 
+    #[ORM\OneToMany(mappedBy: 'author', targetEntity: Evaluation::class)]
+    private Collection $evaluations;
+
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
@@ -68,6 +71,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->notifications = new ArrayCollection();
         $this->activityLogs = new ArrayCollection();
+        $this->evaluations = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -93,6 +97,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /** @return Collection<int, ActivityLog> */
     public function getActivityLogs(): Collection { return $this->activityLogs; }
+
+    /** @return Collection<int, Evaluation> */
+    public function getEvaluations(): Collection { return $this->evaluations; }
+
+    public function addEvaluation(Evaluation $evaluation): static
+    {
+        if (!$this->evaluations->contains($evaluation)) {
+            $this->evaluations->add($evaluation);
+            $evaluation->setAuthor($this);
+        }
+        return $this;
+    }
+
+    public function removeEvaluation(Evaluation $evaluation): static
+    {
+        $this->evaluations->removeElement($evaluation);
+        return $this;
+    }
 
     public function getEmail(): ?string { return $this->email; }
 
