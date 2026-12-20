@@ -76,6 +76,20 @@ class ApplicationWorkflow
             $user,
             sprintf('Your application to "%s" has been %s.', $offer->getTitle(), $isResubmission ? 'sent again' : 'sent')
         );
+
+        foreach ($offer->getCompany()?->getRepresentatives() ?? [] as $representative) {
+            $this->notifications->notify(
+                $representative,
+                sprintf('A student submitted an application for "%s".', $offer->getTitle())
+            );
+        }
+
+        try {
+            $this->em->flush();
+        } catch (UniqueConstraintViolationException) {
+            throw new \DomainException('You have already applied to this offer.');
+        }
+
         $this->activityLog->record(
             $user,
             $isResubmission ? 'application.resubmitted' : 'application.submitted',
@@ -83,12 +97,7 @@ class ApplicationWorkflow
             $application->getId(),
             ['offer_id' => $offer->getId()]
         );
-
-        try {
-            $this->em->flush();
-        } catch (UniqueConstraintViolationException) {
-            throw new \DomainException('You have already applied to this offer.');
-        }
+        $this->em->flush();
 
         return $application;
     }
