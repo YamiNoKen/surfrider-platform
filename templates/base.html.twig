@@ -42,7 +42,7 @@
                 <a class="nav-link {{ route == 'offer_manage' ? 'active' : '' }}" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> My offers</a>
                 <a class="nav-link {{ route == 'offer_new' ? 'active' : '' }}" href="{{ path('offer_new') }}"><i class="bi bi-plus-circle"></i> New offer</a>
                 <div class="nav-label">Company space</div>
-                <a class="nav-link {{ route starts with 'company_' ? 'active' : '' }}" href="{{ path('company_mine') }}"><i class="bi bi-building"></i> My company</a>
+                <a class="nav-link {{ route in ['company_mine', 'company_new', 'company_edit', 'company_show', 'company_delete'] ? 'active' : '' }}" href="{{ path('company_mine') }}"><i class="bi bi-building"></i> My company</a>
                 <a class="nav-link {{ route starts with 'company_application' ? 'active' : '' }}" href="{{ path('company_applications') }}"><i class="bi bi-inbox"></i> Review applications</a>
             {% endif %}
 
@@ -64,7 +64,7 @@
                 <a class="nav-link {{ route == 'app_admin_dashboard' ? 'active' : '' }}" href="{{ path('app_admin_dashboard') }}"><i class="bi bi-speedometer2"></i> Admin dashboard</a>
                 <a class="nav-link {{ route in ['app_admin_users', 'app_admin_user_create', 'app_admin_user_reset_password'] ? 'active' : '' }}" href="{{ path('app_admin_users') }}"><i class="bi bi-people"></i> User management</a>
                 <a class="nav-link {{ route starts with 'skill_' ? 'active' : '' }}" href="{{ path('skill_index') }}"><i class="bi bi-tags"></i> Skill management</a>
-                <a class="nav-link {{ route starts with 'app_admin_companies' ? 'active' : '' }}" href="{{ path('app_admin_companies') }}"><i class="bi bi-building-check"></i> Verify companies</a>
+                <a class="nav-link {{ route in ['app_admin_companies', 'app_admin_company_verify'] ? 'active' : '' }}" href="{{ path('app_admin_companies') }}"><i class="bi bi-building-check"></i> Verify companies</a>
                 <a class="nav-link {{ route == 'app_admin_activity' ? 'active' : '' }}" href="{{ path('app_admin_activity') }}"><i class="bi bi-clock-history"></i> Activity log</a>
             {% endif %}
 
