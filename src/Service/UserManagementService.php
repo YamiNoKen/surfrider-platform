@@ -56,6 +56,21 @@ class UserManagementService
         return $newAdmin;
     }
 
+    public function resetPassword(Administrator $admin, User $account, string $plainPassword): void
+    {
+        if ($admin->getId() === null) {
+            throw new \DomainException('An authenticated, persisted administrator is required.');
+        }
+        if (strlen($plainPassword) < 12) {
+            throw new \InvalidArgumentException('The password must contain at least 12 characters.');
+        }
+
+        $account->setPassword($this->passwordHasher->hashPassword($account, $plainPassword));
+        $this->activityLog->record($admin, 'user.password_reset', 'User', $account->getId(), [
+            'account_email' => $account->getEmail(),
+        ]);
+    }
+
     private function prepareAccount(
         Administrator $admin,
         User $account,
@@ -72,8 +87,8 @@ class UserManagementService
         $firstName = trim($firstName);
         $lastName = trim($lastName);
 
-        if ($email === '' || $firstName === '' || $lastName === '' || strlen($plainPassword) < 8) {
-            throw new \InvalidArgumentException('A valid email, first name, last name, and password of at least 8 characters are required.');
+        if ($email === '' || $firstName === '' || $lastName === '' || strlen($plainPassword) < 12) {
+            throw new \InvalidArgumentException('A valid email, first name, last name, and password of at least 12 characters are required.');
         }
         if (strlen($email) > 180 || strlen($firstName) > 100 || strlen($lastName) > 100) {
             throw new \InvalidArgumentException('Email and name fields exceed their maximum allowed length.');

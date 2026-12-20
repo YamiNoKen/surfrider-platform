@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Administrator;
 use App\Entity\Company;
+use App\Entity\User;
 use App\Repository\CompanyRepository;
 use App\Repository\UserRepository;
 use App\Service\AdminStatisticsService;
@@ -96,6 +97,47 @@ class AdminController extends AbstractController
 
         return $this->render('admin/create_user.html.twig', [
             'companies' => $companies->findBy([], ['name' => 'ASC']),
+        ]);
+    }
+
+    #[Route('/users/{id<\d+>}/reset-password', name: 'app_admin_user_reset_password', methods: ['GET', 'POST'])]
+    public function resetPassword(
+        User $account,
+        Request $request,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        UserManagementService $userManagement,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $admin = $this->getUser();
+        if (!$admin instanceof Administrator) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $tokenId = 'admin_reset_password_'.$account->getId();
+        if ($request->isMethod('POST')) {
+            $token = new CsrfToken($tokenId, (string) $request->request->get('_token'));
+            if (!$csrfTokenManager->isTokenValid($token)) {
+                $this->addFlash('error', 'The form expired. Please try again.');
+            } else {
+                try {
+                    $password = (string) $request->request->get('password');
+                    $confirmation = (string) $request->request->get('password_confirmation');
+                    if ($password !== $confirmation) {
+                        throw new \InvalidArgumentException('The password confirmation does not match.');
+                    }
+                    $userManagement->resetPassword($admin, $account, $password);
+                    $entityManager->flush();
+                    $this->addFlash('success', 'The password has been reset. Share the new password securely with the account owner.');
+                    return $this->redirectToRoute('app_admin_users');
+                } catch (\DomainException | \InvalidArgumentException $exception) {
+                    $this->addFlash('error', $exception->getMessage());
+                }
+            }
+        }
+
+        return $this->render('admin/reset_password.html.twig', [
+            'account' => $account,
+            'tokenId' => $tokenId,
         ]);
     }
 }

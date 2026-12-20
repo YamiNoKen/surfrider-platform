@@ -54,6 +54,9 @@ jobs:
       - name: PHP syntax
         run: find src config public bin tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      - name: Prepare environment file
+        run: cp .env.example .env
+
       - name: Clear Symfony cache
         run: php bin/console cache:clear --env=test
 
