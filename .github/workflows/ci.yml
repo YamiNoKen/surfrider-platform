@@ -1,0 +1,57 @@
+name: Symfony quality checks
+
+on:
+  push:
+    branches:
+      - member-3/user-agreements-evaluations
+  pull_request:
+    branches:
+      - member-3/user-agreements-evaluations
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: ctype, iconv, dom, mbstring, pdo_mysql, fileinfo
+          coverage: none
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies
+        env:
+          APP_ENV: test
+          APP_SECRET: ci-test-secret
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Check PHP syntax
+        run: find src config public bin -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Lint YAML configuration
+        env:
+          APP_ENV: test
+          APP_SECRET: ci-test-secret
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
+        run: php bin/console lint:yaml config
+
+      - name: Lint Twig templates
+        env:
+          APP_ENV: test
+          APP_SECRET: ci-test-secret
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
+        run: php bin/console lint:twig templates
+
+      - name: Validate Doctrine mappings
+        env:
+          APP_ENV: test
+          APP_SECRET: ci-test-secret
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
+        run: php bin/console doctrine:schema:validate --skip-sync
