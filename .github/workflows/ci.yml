@@ -1,18 +1,13 @@
 name: Symfony quality checks
-
 on:
   push:
-    branches:
-      - member-3/user-agreements-evaluations
+    branches: [member-3/user-agreements-evaluations, integration/complete-stagehub]
   pull_request:
-    branches:
-      - member-3/user-agreements-evaluations
+    branches: [member-3/user-agreements-evaluations, integration/complete-stagehub, main]
   workflow_dispatch:
-
 concurrency:
   group: symfony-quality-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -22,68 +17,41 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: stagehub
-        ports:
-          - 3306:3306
+        ports: ['3306:3306']
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
+          --health-interval=10s --health-timeout=5s --health-retries=10
     env:
       APP_ENV: test
       APP_SECRET: ci-test-secret
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0&charset=utf8mb4
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: ctype, iconv, dom, mbstring, pdo_mysql, fileinfo
+          extensions: ctype, iconv, dom, mbstring, pdo_mysql, fileinfo, gd
           coverage: none
-
-      - name: Validate Composer configuration
-        run: composer validate --no-check-publish
-
+      - run: composer validate --no-check-publish
       - name: Install dependencies
         env:
           APP_ENV: test
           APP_SECRET: ci-test-secret
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
-
-      - name: Check PHP syntax
-        run: find src config public bin -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-
-      - name: Run unit tests
-        run: vendor/bin/phpunit -c phpunit.dist.xml
-
+      - run: find src config public bin -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: vendor/bin/phpunit -c phpunit.dist.xml
       - name: Lint YAML configuration
-        env:
-          APP_ENV: test
-          APP_SECRET: ci-test-secret
-          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
         run: php bin/console lint:yaml config
-
       - name: Lint Twig templates
-        env:
-          APP_ENV: test
-          APP_SECRET: ci-test-secret
-          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
         run: php bin/console lint:twig templates
-
-      - name: Generate initial Doctrine migration
-        run: php bin/console doctrine:migrations:diff --no-interaction
-
-      - name: Apply generated migration and validate database schema
-        run: |
+      - name: Create test database
+        run: php bin/console doctrine:database:create --if-not-exists
+      - run: php bin/console doctrine:migrations:diff --no-interaction
+      - run: |
           php bin/console doctrine:migrations:migrate --no-interaction
           php bin/console doctrine:schema:validate
-
-      - name: Upload generated migration
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: initial-doctrine-migration
           path: migrations/*.php
