@@ -30,8 +30,8 @@ class ApplicationType extends AbstractType
                 'attr' => ['accept' => 'application/pdf'],
             ])
             ->add('letterFile', FileType::class, [
-                'required' => false,
-                'label' => 'Cover letter (PDF, max 2 MB)',
+                'required' => true,
+                'label' => 'Cover letter (PDF, max 2 MB) — required',
                 'constraints' => [UploadConstraints::pdf()],
                 'attr' => ['accept' => 'application/pdf'],
             ]);
