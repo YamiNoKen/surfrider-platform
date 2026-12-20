@@ -30,6 +30,16 @@ class AgreementController extends AbstractController
     ) {}
 
 
+
+    #[Route('/supervisor/agreements', name: 'app_supervisor_agreements', methods: ['GET'])]
+    #[IsGranted('ROLE_SUPERVISOR')]
+    public function supervisorQueue(ApplicationRepository $applications): Response
+    {
+        return $this->render('agreement/supervisor_queue.html.twig', [
+            'applications' => $applications->findAcceptedWithoutAgreement(),
+        ]);
+    }
+
     #[Route('/supervisor/applications/{id}/agreement', name: 'app_supervisor_agreement_generate', methods: ['POST'])]
     #[IsGranted('ROLE_SUPERVISOR')]
     public function generate(
