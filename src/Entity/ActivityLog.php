@@ -17,7 +17,7 @@ class ActivityLog
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'activityLogs', targetEntity: User::class)]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
     private ?User $actor = null;
 
     #[ORM\Column(length: 120)]
