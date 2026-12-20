@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - member-3/user-agreements-evaluations
+  workflow_dispatch:
 
 concurrency:
   group: symfony-quality-${{ github.ref }}
