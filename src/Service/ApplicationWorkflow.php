@@ -117,7 +117,13 @@ class ApplicationWorkflow
         }
 
         $oldStatus = $application->getStatus();
-        $application->setStatus($newStatus);
+        match ($newStatus) {
+            Application::STATUS_SHORTLISTED => $application->shortlist(),
+            Application::STATUS_ACCEPTED => $application->accept(),
+            Application::STATUS_REJECTED => $application->reject(),
+            Application::STATUS_WITHDRAWN => $application->withdraw(),
+            default => throw new \DomainException(sprintf('Unsupported transition target "%s".', $newStatus)),
+        };
 
         $student = $application->getStudentProfile()?->getUser();
         if ($student !== null) {
