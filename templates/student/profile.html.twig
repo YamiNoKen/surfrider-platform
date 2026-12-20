@@ -44,6 +44,12 @@
                                 <span class="meta">No CV uploaded yet</span>
                             {% endif %}
                         </div>
+                        {% if profile.linkedin or profile.github %}
+                            <div class="d-flex flex-wrap gap-3 small mt-2">
+                                {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-linkedin"></i> LinkedIn</a>{% endif %}
+                                {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-github"></i> GitHub</a>{% endif %}
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             {% endif %}
