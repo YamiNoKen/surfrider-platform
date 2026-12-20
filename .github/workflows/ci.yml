@@ -16,6 +16,23 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: stagehub
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      APP_ENV: test
+      APP_SECRET: ci-test-secret
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0&charset=utf8mb4
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -57,9 +74,17 @@ jobs:
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
         run: php bin/console lint:twig templates
 
-      - name: Validate Doctrine mappings
-        env:
-          APP_ENV: test
-          APP_SECRET: ci-test-secret
-          DATABASE_URL: mysql://root:root@127.0.0.1:3306/stagehub?serverVersion=8.0
-        run: php bin/console doctrine:schema:validate --skip-sync
+      - name: Generate initial Doctrine migration
+        run: php bin/console doctrine:migrations:diff --no-interaction
+
+      - name: Apply generated migration and validate database schema
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:schema:validate
+
+      - name: Upload generated migration
+        uses: actions/upload-artifact@v4
+        with:
+          name: initial-doctrine-migration
+          path: migrations/*.php
+          if-no-files-found: error
