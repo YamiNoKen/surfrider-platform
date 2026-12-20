@@ -1,11 +1,11 @@
 security:
     password_hashers:
-        App\\Entity\\User:
+        App\Entity\User:
             algorithm: auto
     providers:
         app_user_provider:
             entity:
-                class: App\\Entity\\User
+                class: App\Entity\User
                 property: email
     firewalls:
         dev:

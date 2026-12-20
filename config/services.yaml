@@ -4,7 +4,7 @@ services:
     _defaults:
         autowire: true
         autoconfigure: true
-    App\\:
+    App\:
         resource: '../src/'
         exclude:
             - '../src/DependencyInjection/'
