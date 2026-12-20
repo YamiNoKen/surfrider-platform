@@ -17,6 +17,40 @@ class ApplicationRepository extends ServiceEntityRepository
         parent::__construct($registry, Application::class);
     }
 
+    /** @return Application[] */
+    public function findAcceptedWithoutAgreement(): array
+    {
+        return $this->createQueryBuilder('application')
+            ->addSelect('profile', 'student', 'offer', 'company')
+            ->join('application.studentProfile', 'profile')
+            ->join('profile.user', 'student')
+            ->join('application.internshipOffer', 'offer')
+            ->join('offer.company', 'company')
+            ->leftJoin('application.internshipAgreement', 'agreement')
+            ->andWhere('application.status = :status')
+            ->andWhere('agreement.id IS NULL')
+            ->setParameter('status', Application::STATUS_ACCEPTED)
+            ->orderBy('application.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return array<string, int> */
+    public function countByStatus(): array
+    {
+        $rows = $this->createQueryBuilder('application')
+            ->select('application.status AS status, COUNT(application.id) AS total')
+            ->groupBy('application.status')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = array_fill_keys(Application::STATUSES, 0);
+        foreach ($rows as $row) {
+            $counts[$row['status']] = (int) $row['total'];
+        }
+        return $counts;
+    }
+
     /** Has this student already applied to this offer (whatever the status)? */
     public function hasApplied(StudentProfile $student, InternshipOffer $offer): bool
     {

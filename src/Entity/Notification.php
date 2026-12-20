@@ -16,14 +16,13 @@ class Notification
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'notifications', targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?StudentProfile $recipient = null;
+    private ?User $recipient = null;
 
     #[ORM\Column(length: 500)]
     private ?string $message = null;
 
-    // "read" is a reserved word in MySQL, hence is_read
     #[ORM\Column(name: 'is_read', options: ['default' => false])]
     private bool $isRead = false;
 
@@ -31,21 +30,13 @@ class Notification
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\PrePersist]
-    public function onCreate(): void
-    {
-        $this->createdAt = new \DateTimeImmutable();
-    }
-
+    public function onCreate(): void { $this->createdAt = new \DateTimeImmutable(); }
     public function getId(): ?int { return $this->id; }
-
-    public function getRecipient(): ?StudentProfile { return $this->recipient; }
-    public function setRecipient(?StudentProfile $recipient): static { $this->recipient = $recipient; return $this; }
-
+    public function getRecipient(): ?User { return $this->recipient; }
+    public function setRecipient(?User $recipient): static { $this->recipient = $recipient; return $this; }
     public function getMessage(): ?string { return $this->message; }
     public function setMessage(string $message): static { $this->message = $message; return $this; }
-
     public function isRead(): bool { return $this->isRead; }
     public function setIsRead(bool $isRead): static { $this->isRead = $isRead; return $this; }
-
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
 }
