@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>Welcome to StageHub, {{ app.user.fullName }}</h1>
+        <p>Your account is signed in.</p>
+        <a href="{{ path('app_logout') }}">Sign out</a>
+    </main>
+</body>
+</html>
