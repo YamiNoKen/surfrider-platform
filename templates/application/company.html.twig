@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Applications to review{% endblock %}
+
+{% block body %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Applications to review</h1>
+        <p class="page-subtitle">Review student profiles and documents, then update each application status.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ path('offer_manage') }}"><i class="bi bi-kanban"></i> My offers</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-sm rounded-pill {{ status is null ? 'btn-dark' : 'btn-outline-dark' }}" href="{{ path('company_applications') }}">All</a>
+    {% for item in statuses %}
+        <a class="btn btn-sm rounded-pill {{ status == item ? 'btn-dark' : 'btn-outline-dark' }}" href="{{ path('company_applications', {status: item}) }}">{{ item|capitalize }}</a>
+    {% endfor %}
+</div>
+
+{% if applications is empty %}
+    <div class="card-soft p-5 text-center">
+        <i class="bi bi-inbox fs-1 meta"></i>
+        <h2 class="h5 mt-3">No applications found</h2>
+        <p class="meta mb-0">Applications submitted to your company's offers will appear here.</p>
+    </div>
+{% else %}
+    <div class="d-grid gap-3">
+        {% for application in applications %}
+            <article class="card-soft p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="meta small mb-1">{{ application.internshipOffer.title }} · {{ application.createdAt|date('d M Y') }}</div>
+                        <h2 class="h5 mb-1">{{ application.studentProfile.user.fullName }}</h2>
+                        <div class="meta small">
+                            Student number: {{ application.studentProfile.studentNumber }}
+                            · {{ application.studentProfile.program }}
+                            · {{ application.studentProfile.promotion }}
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill text-bg-{{ application.status == 'accepted' ? 'success' : (application.status == 'rejected' ? 'danger' : (application.status == 'shortlisted' ? 'info' : (application.status == 'withdrawn' ? 'secondary' : 'warning'))) }}">
+                        {{ application.status|capitalize }}
+                    </span>
+                </div>
+
+                {% if application.message %}
+                    <div class="mt-3">
+                        <div class="small fw-semibold mb-1">Student's message</div>
+                        <p class="mb-0 text-secondary">{{ application.message }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                    {% if application.cvPath %}
+                        <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('company_application_download', {id: application.id, type: 'cv'}) }}"><i class="bi bi-file-earmark-pdf"></i> Download CV</a>
+                    {% endif %}
+                    {% if application.coverLetterPath %}
+                        <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{{ path('company_application_download', {id: application.id, type: 'letter'}) }}"><i class="bi bi-file-earmark-pdf"></i> Motivation letter</a>
+                    {% endif %}
+                </div>
+
+                {% if application.status in ['submitted', 'shortlisted'] %}
+                    <form method="post" action="{{ path('company_application_status', {id: application.id}) }}" class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('company_application_status_' ~ application.id) }}">
+                        <label class="visually-hidden" for="status-{{ application.id }}">New status</label>
+                        <select class="form-select form-select-sm" style="max-width: 220px" id="status-{{ application.id }}" name="status" required>
+                            {% if application.status == 'submitted' %}
+                                <option value="shortlisted">Shortlist</option>
+                            {% endif %}
+                            <option value="accepted">Accept</option>
+                            <option value="rejected">Reject</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary rounded-pill" type="submit">Update status</button>
+                    </form>
+                {% elseif application.status == 'accepted' %}
+                    <div class="small text-success mt-3">Accepted. The academic supervisor can now generate the internship agreement.</div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
