@@ -15,7 +15,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['studentProfile', 'internshipOffer'], message: 'You have already applied to this offer.', errorPath: 'internshipOffer')]
 class Application
 {
-    public const STATUS_PENDING = 'pending';
+    public const STATUS_SUBMITTED = 'submitted';
+    /** Backward-compatible alias used by the existing application workflow. */
+    public const STATUS_PENDING = self::STATUS_SUBMITTED;
+    public const STATUS_SHORTLISTED = 'shortlisted';
     public const STATUS_ACCEPTED = 'accepted';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_WITHDRAWN = 'withdrawn';
@@ -105,6 +108,7 @@ class Application
     public function setCoverLetterPath(?string $coverLetterPath): static { $this->coverLetterPath = $coverLetterPath; return $this; }
 
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+    public function getSubmittedAt(): ?\DateTimeImmutable { return $this->createdAt; }
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
 
     public function canTransitionTo(string $newStatus): bool
