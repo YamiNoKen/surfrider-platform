@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My internship agreements | StageHub</title>
+</head>
+<body>
+    <main>
+        <h1>My internship agreements</h1>
+        <table>
+            <thead><tr><th>Agreement</th><th>Internship</th><th>Company</th><th>Status</th><th>Document</th></tr></thead>
+            <tbody>
+            {% for agreement in agreements %}
+                <tr>
+                    <td>#{{ agreement.id }}</td>
+                    <td>{{ agreement.application.internshipOffer.title }}</td>
+                    <td>{{ agreement.application.internshipOffer.company.name }}</td>
+                    <td>{{ agreement.status }}</td>
+                    <td>
+                        {% if agreement.filePath %}
+                            <a href="{{ path('app_student_agreement_download', {id: agreement.id}) }}">Download PDF</a>
+                        {% endif %}
+                        {% if agreement.status == 'pending' %}
+                            <a href="{{ path('app_student_agreement_sign', {id: agreement.id}) }}">Upload signed copy</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">No internship agreements are available yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>
