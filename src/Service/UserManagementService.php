@@ -32,7 +32,7 @@ class UserManagementService
 
     public function createCompanyRepresentative(
         Administrator $admin,
-        Company $company,
+        ?Company $company,
         string $email,
         string $firstName,
         string $lastName,
