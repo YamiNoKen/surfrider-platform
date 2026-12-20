@@ -1,32 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ pageTitle }} | StageHub</title>
-</head>
-<body>
-    <main>
-        <h1>{{ pageTitle }}</h1>
-        <p>Agreement #{{ agreement.id }} — status: {{ agreement.status }}</p>
-        {% for message in app.flashes('error') %}<p role="alert">{{ message }}</p>{% endfor %}
-        {% if evaluation and evaluation.reportPath %}
-            <p><a href="{{ path('app_evaluation_report_download', {id: evaluation.id}) }}">Download current evaluation report</a></p>
-        {% endif %}
-        <form method="post" enctype="multipart/form-data">
-            <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
-
-            <label for="score">Score (0–100)</label>
-            <input id="score" type="number" name="score" min="0" max="100" step="1" required value="{{ evaluation ? evaluation.score : '' }}">
-
-            <label for="comments">Comments</label>
-            <textarea id="comments" name="comments" rows="6">{{ evaluation ? evaluation.comments : '' }}</textarea>
-
-            <label for="report_pdf">Evaluation report (optional PDF, maximum 10 MB)</label>
-            <input id="report_pdf" type="file" name="report_pdf" accept="application/pdf,.pdf">
-
-            <button type="submit">{{ evaluation ? 'Save changes' : 'Submit evaluation' }}</button>
-        </form>
-    </main>
-</body>
-</html>
+{% extends 'base.html.twig' %}
+{% block title %}{{ pageTitle }}{% endblock %}
+{% block body %}
+<div class="mb-4"><h1 class="page-title">{{ pageTitle }}</h1><p class="page-subtitle">Agreement #{{ agreement.id }} · {{ agreement.application.internshipOffer.title }}</p></div>
+<div class="card-soft p-4 p-lg-5" style="max-width: 760px">
+    {% if evaluation and evaluation.reportPath %}<p><a href="{{ path('app_evaluation_report_download', {id: evaluation.id}) }}"><i class="bi bi-file-earmark-pdf"></i> Download current report</a></p>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+        <div class="mb-3"><label class="form-label" for="score">Score (0–100)</label><input class="form-control" id="score" type="number" name="score" min="0" max="100" step="1" required value="{{ evaluation ? evaluation.score : '' }}"></div>
+        <div class="mb-3"><label class="form-label" for="comments">Comments</label><textarea class="form-control" id="comments" name="comments" rows="5">{{ evaluation ? evaluation.comments : '' }}</textarea></div>
+        <div class="mb-4"><label class="form-label" for="report_pdf">Evaluation report (optional PDF, maximum 10 MB)</label><input class="form-control" id="report_pdf" type="file" name="report_pdf" accept="application/pdf,.pdf"></div>
+        <div class="d-flex justify-content-end"><button class="btn btn-primary" type="submit">{{ evaluation ? 'Save changes' : 'Submit evaluation' }}</button></div>
+    </form>
+</div>
+{% endblock %}
