@@ -8,6 +8,7 @@
         <div class="row g-3">
             <div class="col-md-6"><label class="form-label" for="account_type">Account type</label><select class="form-select" id="account_type" name="account_type" required><option value="">Choose a type</option><option value="supervisor">Academic supervisor</option><option value="company_representative">Company representative</option><option value="administrator">Administrator</option></select></div>
             <div class="col-md-6"><label class="form-label" for="company_id">Existing company (optional)</label><select class="form-select" id="company_id" name="company_id"><option value="">Choose a company</option>{% for company in companies %}<option value="{{ company.id }}">{{ company.name }}</option>{% endfor %}</select></div>
+            <div class="col-12"><div class="form-text">Leave this empty if the representative will create the company profile after signing in.</div></div>
             <div class="col-md-6"><label class="form-label" for="firstName">First name</label><input class="form-control" id="firstName" name="firstName" autocomplete="given-name" required></div>
             <div class="col-md-6"><label class="form-label" for="lastName">Last name</label><input class="form-control" id="lastName" name="lastName" autocomplete="family-name" required></div>
             <div class="col-12"><label class="form-label" for="email">Email address</label><input class="form-control" id="email" type="email" name="email" autocomplete="email" required></div>
