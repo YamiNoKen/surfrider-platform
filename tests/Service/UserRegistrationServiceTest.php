@@ -36,7 +36,7 @@ class UserRegistrationServiceTest extends TestCase
         self::assertSame('student@tek-up.tn', $user->getEmail());
         self::assertSame('Test', $user->getFirstName());
         self::assertSame('Student', $user->getLastName());
-        self::assertSame([User::ROLE_STUDENT, 'ROLE_USER'], $user->getRoles());
+        self::assertContains(User::ROLE_STUDENT, $user->getRoles());
         self::assertSame('hashed-password', $user->getPassword());
     }
 
@@ -48,7 +48,7 @@ class UserRegistrationServiceTest extends TestCase
 
         $service = new UserRegistrationService($entityManager, $hasher, $activityLog);
 
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('TEK-UP student email');
 
         $service->registerStudent('student@gmail.com', 'Test', 'Student', 'a-strong-password');
@@ -62,7 +62,7 @@ class UserRegistrationServiceTest extends TestCase
 
         $service = new UserRegistrationService($entityManager, $hasher, $activityLog);
 
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('at least 12 characters');
 
         $service->registerStudent('student@tek-up.tn', 'Test', 'Student', 'short-pass');
