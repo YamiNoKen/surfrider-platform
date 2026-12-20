@@ -35,6 +35,9 @@ jobs:
       - name: Check PHP syntax
         run: find src config public bin -type f -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      - name: Run unit tests
+        run: vendor/bin/phpunit -c phpunit.dist.xml
+
       - name: Lint YAML configuration
         env:
           APP_ENV: test
