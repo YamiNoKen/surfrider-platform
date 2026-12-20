@@ -2,16 +2,21 @@ name: StageHub integration checks
 
 on:
   push:
-    branches: [integration/member-3]
+    branches:
+      - integration/member-3
+      - member-3/user-agreements-evaluations
   pull_request:
-    branches: [integration/member-3, main]
+    branches:
+      - integration/member-3
+      - member-3/user-agreements-evaluations
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: stagehub-ci-${{ github.ref }}
+  group: stagehub-ci-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,8 +49,6 @@ jobs:
           extensions: ctype, iconv, dom, mbstring, pdo_mysql, fileinfo, gd
           coverage: none
 
-      # composer.lock predates the new security and PDF dependencies.
-      # Resolve them here; the lock is committed after all checks pass.
       - name: Resolve and install dependencies
         run: composer update --no-interaction --prefer-dist --no-progress --no-scripts
 
@@ -76,23 +79,11 @@ jobs:
       - name: Seed representative legacy data
         run: php tests/Support/seed-legacy-data.php
 
-      - name: Run account migration and validate mapping
+      - name: Run all migrations and validate mapping
         run: |
           php bin/console doctrine:migrations:migrate --no-interaction
           php tests/Support/verify-legacy-data.php
-          php bin/console doctrine:schema:update --dump-sql
           php bin/console doctrine:schema:validate
 
       - name: Run automated tests
         run: vendor/bin/phpunit -c phpunit.dist.xml
-
-      - name: Commit resolved Composer lock
-        if: github.event_name == 'push' && github.ref == 'refs/heads/integration/member-3'
-        run: |
-          if ! git diff --quiet -- composer.lock; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add composer.lock
-            git commit -m "Update composer.lock for integrated StageHub modules [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          fi
