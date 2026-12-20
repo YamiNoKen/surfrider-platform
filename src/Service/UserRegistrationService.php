@@ -8,15 +8,13 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserRegistrationService
 {
-    private const STUDENT_EMAIL_DOMAIN = 'tek-up.tn';
-
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $passwordHasher,
         private readonly ActivityLogService $activityLog
     ) {}
 
-    /** Register a student account. The caller is responsible for flushing the unit of work. */
+    /** Register a student account using any valid email address. The caller flushes the unit of work. */
     public function registerStudent(string $email, string $firstName, string $lastName, string $plainPassword): User
     {
         $email = strtolower(trim($email));
@@ -32,12 +30,6 @@ class UserRegistrationService
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('A valid email address is required.');
         }
-
-        $domain = substr(strrchr($email, '@') ?: '', 1);
-        if ($domain !== self::STUDENT_EMAIL_DOMAIN) {
-            throw new \InvalidArgumentException('Use your TEK-UP institutional email address (@tek-up.tn).');
-        }
-
         if (strlen($plainPassword) < 12) {
             throw new \InvalidArgumentException('The password must contain at least 12 characters.');
         }
