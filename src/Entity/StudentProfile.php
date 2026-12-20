@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\StudentProfileRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -78,6 +80,13 @@ class StudentProfile
 
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\OneToMany(mappedBy: 'studentProfile', targetEntity: Application::class)]
+    private Collection $applications;
+
+    #[ORM\ManyToMany(targetEntity: Skill::class)]
+    #[ORM\JoinTable(name: 'student_profile_skill')]
+    private Collection $skills;
 
     #[ORM\OneToOne(inversedBy: 'studentProfile', targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
