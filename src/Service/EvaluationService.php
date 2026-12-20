@@ -11,7 +11,11 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class EvaluationService
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager) {}
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ActivityLogService $activityLog,
+        private readonly NotificationService $notifications
+    ) {}
 
     /** Submit an evaluation as the assigned academic supervisor or the relevant company representative. */
     public function submit(
@@ -60,6 +64,12 @@ class EvaluationService
         $agreement->addEvaluation($evaluation);
         $author->addEvaluation($evaluation);
         $this->entityManager->persist($evaluation);
+        $this->activityLog->record($author, 'evaluation.submitted', 'Evaluation');
+        $student = $agreement->getApplication()?->getStudentProfile()?->getUser();
+        if ($student !== null) {
+            $label = $type === Evaluation::TYPE_COMPANY ? 'company' : 'academic';
+            $this->notifications->notify($student, sprintf('Your %s internship evaluation is available.', $label));
+        }
 
         return $evaluation;
     }
