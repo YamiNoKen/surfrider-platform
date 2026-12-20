@@ -6,7 +6,7 @@ use App\Entity\User;
 use App\Service\ActivityLogService;
 use App\Service\UserRegistrationService;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\Persistence\ObjectRepository;
+use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -48,7 +48,7 @@ class UserRegistrationServiceTest extends TestCase
 
     public function testRegistrationCreatesOnlyAStudentRoleAndHashesPassword(): void
     {
-        $repository = $this->createMock(ObjectRepository::class);
+        $repository = $this->createMock(EntityRepository::class);
         $repository->method('findOneBy')->willReturn(null);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
