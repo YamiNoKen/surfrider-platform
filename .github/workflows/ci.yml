@@ -46,14 +46,8 @@ jobs:
         run: php bin/console lint:twig templates
       - name: Create test database
         run: php bin/console doctrine:database:create --if-not-exists
-      - run: php bin/console doctrine:migrations:diff --no-interaction
       - run: |
           php bin/console doctrine:migrations:migrate --no-interaction
           php bin/console doctrine:schema:validate
       - name: Run unit tests
         run: vendor/bin/phpunit -c phpunit.dist.xml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: initial-doctrine-migration
-          path: migrations/*.php
-          if-no-files-found: error
