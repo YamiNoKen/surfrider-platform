@@ -38,7 +38,7 @@ The model is centered on \`User\` and its role-specific subclasses. Student info
 | Entity | Main attributes |
 |---|---|
 | User | id, email, hashed password, roles, firstName, lastName |
-| StudentProfile | id, studentNumber, program, promotion, cvPath, photoPath |
+| StudentProfile | id, studentNumber, program, promotion, cvPath, photoPath, linkedin, github |
 | Company | id, name, sector, city, website, logoPath, verified |
 | InternshipOffer | id, title, description, startDate, endDate, durationWeeks, city, status |
 | Skill | id, name |
