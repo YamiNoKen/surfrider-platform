@@ -17,6 +17,9 @@
             <dt>Activity in the last 30 days</dt><dd>{{ statistics.activity_last_30_days }}</dd>
         </dl>
 
+        <h2>Applications by status</h2>
+        <ul>{% for status, total in statistics.applications_by_status %}<li>{{ status }}: {{ total }}</li>{% endfor %}</ul>
+
         <h2>Agreements by status</h2>
         <ul>{% for status, total in statistics.agreements_by_status %}<li>{{ status }}: {{ total }}</li>{% endfor %}</ul>
 
