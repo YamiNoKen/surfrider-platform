@@ -9,7 +9,7 @@ class PdfStorageService
 {
     public function __construct(
         #[Autowire('%kernel.project_dir%/public')]
-        private readonly string $publicDirectory
+        private readonly string $storageDirectory
     ) {}
 
     /** Store a validated PDF and return its public-relative path. */
@@ -28,7 +28,7 @@ class PdfStorageService
             throw new \InvalidArgumentException('Invalid upload category.');
         }
 
-        $directory = $this->publicDirectory.'/uploads/'.$category;
+        $directory = $this->storageDirectory.'/'.$category;
         if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
             throw new \RuntimeException('Unable to create the upload directory.');
         }
@@ -36,6 +36,6 @@ class PdfStorageService
         $filename = bin2hex(random_bytes(16)).'.pdf';
         $file->move($directory, $filename);
 
-        return 'uploads/'.$category.'/'.$filename;
+        return $category.'/'.$filename;
     }
 }
