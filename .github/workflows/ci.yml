@@ -8,6 +8,10 @@ on:
     branches:
       - member-3/user-agreements-evaluations
 
+concurrency:
+  group: symfony-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
