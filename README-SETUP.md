@@ -19,16 +19,16 @@
    php bin/console doctrine:database:create --if-not-exists
    ```
 
-6. Generate the initial migration once (the repository currently has no committed initial migration yet):
+6. Apply the committed initial migration:
 
    ```powershell
-   php bin/console doctrine:migrations:diff
+   php bin/console doctrine:migrations:migrate --no-interaction
    ```
 
-7. Apply the migration:
+7. Create the first administrator account:
 
    ```powershell
-   php bin/console doctrine:migrations:migrate
+   php bin/console app:create-admin
    ```
 
 8. Start the local server:
