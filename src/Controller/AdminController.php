@@ -199,9 +199,10 @@ class AdminController extends AbstractController
                     if ($type === 'supervisor') {
                         $userManagement->createAcademicSupervisor($admin, $email, $firstName, $lastName, $password);
                     } elseif ($type === 'company_representative') {
-                        $company = $companies->find((int) $request->request->get('company_id'));
-                        if (!$company instanceof Company) {
-                            throw new \InvalidArgumentException('Select a valid company.');
+                        $companyId = $request->request->getInt('company_id');
+                        $company = $companyId > 0 ? $companies->find($companyId) : null;
+                        if ($companyId > 0 && !$company instanceof Company) {
+                            throw new \InvalidArgumentException('Select a valid company or leave the field empty.');
                         }
                         $userManagement->createCompanyRepresentative($admin, $company, $email, $firstName, $lastName, $password);
                     } elseif ($type === 'administrator') {
