@@ -43,7 +43,7 @@ class CompanyController extends AbstractController
     }
 
     #[Route('/new', name: 'company_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em, CurrentCompany $current): Response
+    public function new(Request $request, EntityManagerInterface $em, CurrentCompany $current, Security $security): Response
     {
         if ($current->get() !== null) {
             $this->addFlash('info', 'You already have a company. You can edit its details here.');
@@ -56,6 +56,11 @@ class CompanyController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $representative = $security->getUser();
+            if (!$representative instanceof CompanyRepresentative) {
+                throw $this->createAccessDeniedException();
+            }
+            $representative->setCompany($company);
             $this->storeLogo($form->get('logoFile')->getData(), $company);
             $em->persist($company);
             $em->flush();
