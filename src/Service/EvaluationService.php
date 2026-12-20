@@ -71,7 +71,7 @@ class EvaluationService
         $agreement->addEvaluation($evaluation);
         $author->addEvaluation($evaluation);
         $this->entityManager->persist($evaluation);
-        $this->activityLog->record($author, 'evaluation.submitted', 'Evaluation');
+        $this->activityLog->record($author, 'evaluation.submitted', 'Evaluation', null, ['agreement_id' => $agreement->getId(), 'type' => $type]);
         $student = $agreement->getApplication()?->getStudentProfile()?->getUser();
         if ($student !== null) {
             $label = $type === Evaluation::TYPE_COMPANY ? 'company' : 'academic';
