@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: stagehub-ci-\${{ github.ref }}
+  group: stagehub-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
