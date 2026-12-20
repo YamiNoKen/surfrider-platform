@@ -64,22 +64,8 @@
         <div class="col-lg-4">
             <div class="card-soft p-4 mb-4">
                 <h5 class="fw-bold mb-3"><i class="bi bi-tags text-primary me-2"></i>Skills</h5>
-                {{ form_row(form.skillsText) }}
-                <div class="mt-3">
-                    <div class="meta mb-2">Existing skills (click × to delete one everywhere):</div>
-                    {% for skill in skills %}
-                        <span class="chip skill-chip">
-                            {{ skill.name }}
-                            <button type="submit" form="delete-skill-{{ skill.id }}"
-                                    class="skill-chip-remove" title="Delete this skill"
-                                    onclick="return confirm('Delete the skill {{ skill.name|e('js') }}? It will be removed from every offer that uses it.');">
-                                <i class="bi bi-x"></i>
-                            </button>
-                        </span>
-                    {% else %}
-                        <span class="meta">No skills yet. Add the first ones here.</span>
-                    {% endfor %}
-                </div>
+                {{ form_row(form.skills) }}
+                <div class="meta small mt-2">The shared skill catalog is maintained by administrators.</div>
             </div>
 
             <div class="card-soft p-4 d-grid gap-2 sticky-top" style="top: 24px;">
@@ -111,18 +97,4 @@
     </form>
 {% endif %}
 
-{% for skill in skills %}
-    <form id="delete-skill-{{ skill.id }}" method="post" action="{{ path('skill_delete', {id: skill.id}) }}">
-        <input type="hidden" name="_token" value="{{ csrf_token('skill' ~ skill.id) }}">
-        {# Local path with query string only, so the controller returns to this exact page. #}
-        <input type="hidden" name="back" value="{{ app.request.requestUri }}">
-    </form>
-{% endfor %}
-
-{# Suggestions for the skills field, built from skills other companies already use. #}
-<datalist id="skill-list">
-    {% for skill in skills %}
-        <option value="{{ skill.name }}"></option>
-    {% endfor %}
-</datalist>
 {% endblock %}
