@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'company_representative')]
 class CompanyRepresentative extends User
 {
-    #[ORM\OneToOne(inversedBy: 'representative', targetEntity: Company::class, cascade: ['persist'])]
+    #[ORM\ManyToOne(inversedBy: 'representatives', targetEntity: Company::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Company $company = null;
 
@@ -16,7 +16,7 @@ class CompanyRepresentative extends User
     public function setCompany(?Company $company): static
     {
         $this->company = $company;
-        if ($company !== null && $company->getRepresentative() !== $this) { $company->setRepresentative($this); }
+        if ($company !== null && !$company->getRepresentatives()->contains($this)) { $company->addRepresentative($this); }
         return $this;
     }
     public function getRoles(): array
