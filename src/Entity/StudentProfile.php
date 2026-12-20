@@ -71,6 +71,10 @@ class StudentProfile
 
     public function setUser(?User $user): static
     {
+        if ($user !== null && !$user->hasRole(User::ROLE_STUDENT)) {
+            throw new \DomainException('Only a student account can own a student profile.');
+        }
+
         $this->user = $user;
         if ($user !== null && $user->getStudentProfile() !== $this) {
             $user->setStudentProfile($this);
