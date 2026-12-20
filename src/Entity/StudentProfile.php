@@ -52,7 +52,7 @@ class StudentProfile
     #[ORM\OneToMany(mappedBy: 'studentProfile', targetEntity: Application::class)]
     private Collection $applications;
 
-    #[ORM\ManyToMany(targetEntity: Skill::class)]
+    #[ORM\ManyToMany(targetEntity: Skill::class, inversedBy: 'studentProfiles')]
     #[ORM\JoinTable(name: 'student_profile_skill')]
     private Collection $skills;
 
