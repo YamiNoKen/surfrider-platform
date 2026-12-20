@@ -14,6 +14,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[UniqueEntity(fields: ['email'], message: 'An account already exists with this email.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    public const ROLE_STUDENT = 'ROLE_STUDENT';
+    public const ROLE_COMPANY = 'ROLE_COMPANY';
+    public const ROLE_SUPERVISOR = 'ROLE_SUPERVISOR';
+    public const ROLE_ADMIN = 'ROLE_ADMIN';
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -85,6 +89,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->roles = array_values(array_unique($roles));
         return $this;
+    }
+
+    /** Check whether this account has a given application role. */
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->getRoles(), true);
     }
 
     public function getPassword(): ?string { return $this->password; }
