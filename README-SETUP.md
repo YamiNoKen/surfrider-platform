@@ -18,7 +18,7 @@
    - Windows PowerShell: Copy-Item .env.example .env
    - Linux/macOS: cp .env.example .env
 
-3. Edit .env and set DATABASE_URL for your local MySQL database. Keep machine-specific values in a local-only .env.local file.
+3. Edit \`.env\` and set \`DATABASE_URL\` for your local MySQL database. Keep machine-specific values in a local-only \`.env.local\` file.
 
 4. Create the database and apply migrations:
 
@@ -35,7 +35,8 @@
 
 ## Account and role policy
 
-- Students can create their own accounts through the registration page.
+- Public registration is reserved for students and requires a TEK-UP institutional email address ending in \`@tek-up.tn\`.
+- Student passwords must contain at least 12 characters and are stored as password hashes.
 - Administrators, academic supervisors and company representatives are provisioned by an administrator.
 - The registration form never accepts a role from the visitor. A public user cannot grant themselves administrator, supervisor or company permissions.
 - Login throttling limits repeated failed sign-in attempts.
@@ -44,11 +45,11 @@
 
 ## Files and privacy
 
-- Student CVs, signed agreements and evaluation reports are stored under var/uploads/ and are served only through ownership-checked controller routes.
-- Company logos and offer catalog PDFs remain under public/uploads/ and are accessible to authenticated application users.
-- Do not commit .env, .env.local, database credentials, or real upload files.
+- Student CVs, motivation letters, signed agreements and evaluation reports are stored under \`var/uploads/\` and are served only through ownership-checked controller routes.
+- Company logos and offer catalog PDFs remain under \`public/uploads/\` and are accessible to authenticated application users.
+- Do not commit \`.env\`, \`.env.local\`, database credentials or real upload files.
 - Do not load development fixtures into production.
 
 ## Verification
 
-The integration branch runs Composer dependency resolution, PHP syntax checks, Symfony YAML/Twig linting, MySQL migrations, Doctrine schema validation and PHPUnit through GitHub Actions.
+GitHub Actions checks Composer dependencies, PHP syntax, Symfony YAML/Twig templates, MySQL migrations, Doctrine schema validation and PHPUnit on the integration and Member 3 delivery branches.
