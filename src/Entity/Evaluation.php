@@ -7,7 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EvaluationRepository::class)]
-#[ORM\Table(name: 'evaluation')]
+#[ORM\Table(name: 'evaluation', uniqueConstraints: [new ORM\UniqueConstraint(name: 'UNIQ_EVALUATION_AGREEMENT_TYPE', columns: ['internship_agreement_id', 'type'])])]
 #[ORM\HasLifecycleCallbacks]
 class Evaluation
 {
@@ -41,6 +41,10 @@ class Evaluation
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?InternshipAgreement $internshipAgreement = null;
 
+    #[ORM\ManyToOne(inversedBy: 'evaluations', targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    private ?User $author = null;
+
     #[ORM\PrePersist]
     public function onCreate(): void { $this->submittedAt = new \DateTimeImmutable(); }
     public function getId(): ?int { return $this->id; }
@@ -60,4 +64,6 @@ class Evaluation
     public function getSubmittedAt(): ?\DateTimeImmutable { return $this->submittedAt; }
     public function getInternshipAgreement(): ?InternshipAgreement { return $this->internshipAgreement; }
     public function setInternshipAgreement(?InternshipAgreement $agreement): static { $this->internshipAgreement = $agreement; return $this; }
+    public function getAuthor(): ?User { return $this->author; }
+    public function setAuthor(?User $author): static { $this->author = $author; return $this; }
 }
