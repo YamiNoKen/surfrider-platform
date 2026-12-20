@@ -53,7 +53,7 @@ class NotificationController extends AbstractController
         }
 
         if (!$notification->isRead()) {
-            $notification->setIsRead(true);
+            $notification->markAsRead();
             $em->flush();
         }
         return $this->redirectToRoute('notification_index');
