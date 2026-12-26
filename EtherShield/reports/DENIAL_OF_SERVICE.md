@@ -41,7 +41,7 @@ The implementation also avoids iterating over a list of bidders. A global loop o
 
 See `test/fixed/DoSAuction.fixed.t.sol`:
 - `test_RevertingPreviousBidderCannotBlockAuction` proves a rejecting previous bidder is credited but does not prevent a later bid.
-- A refund-rejection test should prove only the rejecting bidder's withdrawal reverts while the auction state remains available.
+- `test_RejectingRefundOnlyFailsItsOwnWithdrawal` proves the rejecting bidder's withdrawal reverts, while the accepted bid remains unchanged.
 
 ## 6. Design Note
 
