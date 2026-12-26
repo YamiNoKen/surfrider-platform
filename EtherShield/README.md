@@ -21,12 +21,12 @@ Every new Solidity contract and test includes comments explaining the important 
 Install Foundry, then from this directory run:
 
 ```powershell
-git submodule update --init --recursive
-forge install
+forge install foundry-rs/forge-std --no-commit
+forge install OpenZeppelin/openzeppelin-contracts --no-commit
 forge test -vv
 ```
 
-The repository uses the `forge-std` and OpenZeppelin Contracts submodules declared in `.gitmodules`.
+The project needs the `forge-std` and OpenZeppelin Contracts libraries. The two `forge install` commands above install them into `lib/` for local testing.
 
 ## Important testing limitation
 
