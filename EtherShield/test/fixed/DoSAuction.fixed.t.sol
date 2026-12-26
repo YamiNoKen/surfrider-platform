@@ -53,5 +53,6 @@ contract DoSAuctionFixedTest is Test {
 
         assertEq(auction.highestBidder(), honestBidder, "auction remains available"); // The failed refund does not undo the accepted bid.
         assertEq(auction.highestBid(), 2 ether, "highest bid remains intact"); // Confirm auction state is unchanged by the failed withdrawal.
+        assertEq(auction.pendingReturns(address(attacker)), 1 ether, "refund credit is restored"); // The failed withdrawal does not erase the bidder's refund.
     }
 }
