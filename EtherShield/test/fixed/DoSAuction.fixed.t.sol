@@ -10,6 +10,10 @@ contract RejectingRefundBidder {
         auction.bid{value: msg.value}(); // Place a bid through this contract.
     }
 
+    function withdrawRefund(PullPaymentAuction auction) external {
+        auction.withdrawRefund(); // Ask the auction to send this contract's credited refund.
+    }
+
     receive() external payable {
         revert("reject refund"); // Simulate a contract that cannot or will not receive ETH.
     }
@@ -45,6 +49,9 @@ contract DoSAuctionFixedTest is Test {
         auction.bid{value: 2 ether}(); // Attacker is credited a refund, not called.
 
         vm.expectRevert(bytes("refund transfer failed")); // The rejecting recipient causes only its own withdrawal to fail.
-        attacker.placeBid; // Placeholder intentionally replaced below by a low-level withdrawal call.
+        attacker.withdrawRefund(auction); // Its own refund withdrawal fails because receive() reverts.
+
+        assertEq(auction.highestBidder(), honestBidder, "auction remains available"); // The failed refund does not undo the accepted bid.
+        assertEq(auction.highestBid(), 2 ether, "highest bid remains intact"); // Confirm auction state is unchanged by the failed withdrawal.
     }
 }
